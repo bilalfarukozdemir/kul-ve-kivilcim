@@ -85,7 +85,8 @@ input { font: inherit; }
 
 #ekran-menu {
   align-items: center; justify-content: center;
-  background: radial-gradient(ellipse at 50% 120%, #3a1d08 0%, #17100b 45%, #0a0908 100%);
+  background: radial-gradient(ellipse at 50% 120%, rgba(58,29,8,.75) 0%,
+                              rgba(23,16,11,.55) 45%, transparent 100%);
 }
 .menu-arka {
   position: absolute; inset: 0;
@@ -247,7 +248,7 @@ input { font: inherit; }
 
 #ekran-harita {
   padding-top: var(--ust);
-  background: radial-gradient(ellipse at 50% 0%, #1c1410 0%, #0d0b09 70%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(40,26,18,.55) 0%, transparent 70%);
 }
 #haritaSaran { display: flex; flex-direction: column; height: 100%; }
 #haritaBaslik {

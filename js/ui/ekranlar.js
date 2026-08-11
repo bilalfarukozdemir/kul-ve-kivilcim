@@ -796,9 +796,21 @@
       kap.appendChild(s);
     }
 
-    satir('Ses', [{ ad: 'Açık', v: true }, { ad: 'Kapalı', v: false }], a.ses, function (v) {
-      a.ses = v; global.SES.ayar(v); global.Kayit.ayarYaz(a);
-    });
+    satir('Ses efektleri', [{ ad: 'Açık', v: true }, { ad: 'Kapalı', v: false }], a.ses,
+      function (v) {
+        a.ses = v; global.SES.ayar(v);
+        global.Muzik.ayar(v && a.muzik !== false);
+        global.Kayit.ayarYaz(a);
+      });
+    satir('Müzik', [{ ad: 'Açık', v: true }, { ad: 'Kapalı', v: false }],
+      a.muzik !== false, function (v) {
+        a.muzik = v; global.Muzik.ayar(v && a.ses); global.Kayit.ayarYaz(a);
+      });
+    satir('Müzik seviyesi',
+      [{ ad: 'Kısık', v: 0.35 }, { ad: 'Orta', v: 0.55 }, { ad: 'Yüksek', v: 0.8 }],
+      a.muzikSeviye || 0.55, function (v) {
+        a.muzikSeviye = v; global.SES.muzikSeviye(v); global.Kayit.ayarYaz(a);
+      });
     satir('Animasyon hızı',
       [{ ad: 'Normal', v: 1 }, { ad: 'Hızlı', v: 1.6 }, { ad: 'Çok hızlı', v: 2.4 }],
       a.hiz, function (v) {

@@ -17,6 +17,7 @@
   var secili = null;        // seçili kart uid
   var seciliIksir = null;
   var elKartlari = {};      // uid -> DOM
+  var yanacaklar = {};      // oynanan/tüketilen kartlar: elden çıkarken yanarlar
   var dusmanEl = [];
   var hiz = 1;
 
@@ -37,6 +38,9 @@
     oyuncuDurum = document.getElementById('oyuncuDurum');
     oyuncuGorsel = document.getElementById('oyuncuGorsel');
     akkorHalka = document.querySelector('#akkorGosterge .akkor-halka');
+    if (global.SANAT) {
+      document.getElementById('oyuncuArt').innerHTML = global.SANAT.svg('oyuncu');
+    }
     cekmeYigin = document.getElementById('cekmeYigin');
     atikYigin = document.getElementById('atikYigin');
     tuketilenYigin = document.getElementById('tuketilenYigin');
@@ -90,9 +94,11 @@
     var d = U.el('div', 'varlik');
     d.dataset.idx = idx;
     d.style.setProperty('--boy', e.boy || 1);
+    var gorsel = (global.SANAT && global.SANAT.varMi(e.id))
+               ? global.SANAT.svg(e.id) : e.art;
     d.innerHTML =
       '<div class="niyet"></div>' +
-      '<div class="varlik-art">' + e.art + '</div>' +
+      '<div class="varlik-art">' + gorsel + '</div>' +
       '<div class="varlik-alt">' +
         '<div class="varlik-ad"></div>' +
         '<div class="can-cubuk"><div class="can-dolu"></div><span></span></div>' +
@@ -119,7 +125,7 @@
 
   var SURE = {
     hasar: 130, blok: 80, durum: 70, akkor: 90, iyilesme: 130,
-    olum: 420, oyna: 70, cek: 45, turBasi: 300, dusmanTuru: 260,
+    olum: 780, oyna: 70, cek: 45, turBasi: 300, dusmanTuru: 260,
     dusmanHamle: 170, karistir: 120, tuket: 110, dirilis: 500,
     enerji: 60, yadigar: 160, zafer: 260, snap: 0, at: 20
   };
@@ -227,17 +233,27 @@
           FX.patlama(am.x, am.y, false);
           global.SES.akkorPatla();
           FX.sarsinti(5);
+          if (global.Arkaplan) global.Arkaplan.parla(0.55);
         }
         return SURE.akkor;
       }
 
       case 'olum': {
         var oe = varlikEl(o.hedef);
-        var om = FX.merkez(oe && oe.querySelector('.varlik-art'));
+        var oart = oe && oe.querySelector('.varlik-art');
+        var om = FX.merkez(oart);
         FX.olum(om.x, om.y);
         global.SES.olum();
         FX.sarsinti(6);
-        if (oe) oe.classList.add('olu');
+        if (oe) {
+          oe.classList.add('olurken');
+          if (oart && global.Yanma) {
+            global.Yanma.yak(oart, { sure: 720, kabalik: 0.05, renk: '#ff6a12' });
+            (function (v) { setTimeout(function () { v.classList.add('olu'); }, 700); })(oe);
+          } else {
+            oe.classList.add('olu');
+          }
+        }
         return SURE.olum;
       }
 
@@ -257,10 +273,14 @@
         return SURE.durum;
       }
 
-      case 'oyna':   global.SES.kartOyna(); kartUcur(o.uid); return SURE.oyna;
+      case 'oyna':
+        global.SES.kartOyna();
+        yanacaklar[o.uid] = true;
+        kartUcur(o.uid);
+        return SURE.oyna;
       case 'cek':    global.SES.kartCek(); return SURE.cek;
       case 'at':     return SURE.at;
-      case 'tuket':  global.SES.tuket(); return SURE.tuket;
+      case 'tuket':  global.SES.tuket(); yanacaklar[o.uid] = true; return SURE.tuket;
       case 'karistir': global.SES.kartAt(); return SURE.karistir;
       case 'enerji': global.SES.enerji(); enerjiPop(); return SURE.enerji;
 
@@ -331,9 +351,10 @@
     blokCiz(oyuncuBlok, s.p.block);
     durumCiz(oyuncuDurum, s.p.st);
 
-    // Akkor
+    // Akkor — sahnenin sıcaklığını da o belirler
     akkorHalka.querySelector('b').textContent = s.akkor;
     akkorHalka.classList.toggle('sicak', s.akkor >= 6);
+    if (global.Arkaplan) global.Arkaplan.akkorIsisi(s.akkor);
 
     // Enerji
     enerjiKure.querySelector('b').textContent = s.enerji;
@@ -463,21 +484,30 @@
         })(k);
       }
       // bedel değişmiş olabilir (Kor Zinciri, Kül Eleği vb.)
-      var bedelEl = el.querySelector('.kart-bedel');
-      bedelEl.textContent = k.bedel === -1 ? 'X' : k.bedel;
+      var bedelEl = el.querySelector('.kart-bedel span');
+      if (bedelEl) bedelEl.textContent = k.bedel === -1 ? 'X' : k.bedel;
       el.classList.toggle('oynanamaz', !k.oynanabilir);
       el.classList.toggle('secili', secili === k.uid);
     }
 
-    // Elde olmayanları kaldır
+    // Elde olmayanları kaldır. Oynanan/tüketilen kart yanarak gider;
+    // tur sonunda atılanlar sessizce kayar.
     for (var uid in elKartlari) {
-      if (!gecerli[uid]) {
-        var eski = elKartlari[uid];
-        delete elKartlari[uid];
-        if (eski.parentNode) {
-          eski.classList.add('oynaniyor');
-          (function (e) { setTimeout(function () { e.remove(); }, 300); })(eski);
-        }
+      if (gecerli[uid]) continue;
+      var eski = elKartlari[uid];
+      var yansin = !!yanacaklar[uid];
+      delete elKartlari[uid];
+      delete yanacaklar[uid];
+      if (!eski.parentNode) continue;
+      eski.style.pointerEvents = 'none';
+      if (yansin && global.Yanma) {
+        (function (e) {
+          global.Yanma.yak(e, { sure: 560, renk: '#ff8a2b',
+                                sonra: function () { e.remove(); } });
+        })(eski);
+      } else {
+        eski.classList.add('oynaniyor');
+        (function (e) { setTimeout(function () { e.remove(); }, 300); })(eski);
       }
     }
 
@@ -509,11 +539,16 @@
     }
   }
 
+  /** Oynanan kart ele ortalanıp yükselir; yanma orada gerçekleşir. */
   function kartUcur(uid) {
     var el = elKartlari[uid];
     if (!el) return;
-    el.style.transform = (el._taban || '') + ' translateY(-120px) scale(.86)';
-    el.style.opacity = '0';
+    var t = parseTaban(el._taban || '');
+    var merkezX = (elAlan.clientWidth - el.offsetWidth) / 2;
+    el.style.transition = 'transform .22s cubic-bezier(.2,.9,.3,1.15)';
+    el.style.zIndex = 70;
+    el.style.transform = 'translate(' + merkezX.toFixed(1) + 'px,' +
+                         (t.y - 84).toFixed(1) + 'px) scale(1.07)';
   }
 
   /* ------------------------------------------------------------------ */

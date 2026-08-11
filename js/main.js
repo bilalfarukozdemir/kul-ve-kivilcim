@@ -14,6 +14,7 @@
   /* ------------------------------------------------------------------ */
 
   function baslat() {
+    global.Arkaplan.kur();
     global.FX.kur();
     global.Pencere.kur();
     global.SavasEkrani.kur();
@@ -24,9 +25,14 @@
     global.SavasEkrani.hizAyar(a.hiz);
     global.FX.sarsintiAyar(a.sarsinti);
 
-    // İlk kullanıcı etkileşiminde ses bağlamını uyandır
+    // Ses bağlamı yalnızca bir kullanıcı hareketinden sonra açılabiliyor;
+    // müzik de ilk dokunuşta başlar.
     var uyandir = function () {
       global.SES.kur();
+      if (global.Muzik.kur()) {
+        global.Muzik.ayar(a.muzik !== false && a.ses);
+        global.Muzik.durum(run ? (global.aktifSavas ? 'savas' : 'harita') : 'menu');
+      }
       document.removeEventListener('pointerdown', uyandir);
       document.removeEventListener('keydown', uyandir);
     };
@@ -73,7 +79,11 @@
   function menuyeDon() {
     run = null;
     global.aktifSavas = null;
+    global.aktifKosu = null;
     global.Pencere.hepsiniKapat();
+    global.Arkaplan.perdeAyarla(1);
+    global.Arkaplan.akkorIsisi(0);
+    global.Muzik.durum('menu');
     ekranGoster('menu');
     menuCiz();
   }
@@ -171,6 +181,9 @@
     odaMesgul = false;
     global.aktifKosu = run;          // hata ayıklama / otomatik test kancası
     global.Ekranlar.kosuAyarla(run);
+    global.Arkaplan.perdeAyarla(run.perde);
+    global.Arkaplan.akkorIsisi(0);
+    global.Muzik.durum('harita');
     ekranGoster('harita');
     global.Ekranlar.ustTazele();
     global.HaritaEkrani.ciz(run, dugumSecildi);
@@ -244,6 +257,9 @@
 
   function savasBaslat(karsilasma) {
     ekranGoster('savas');
+    global.Arkaplan.perdeAyarla(run.perde);
+    global.Muzik.durum(karsilasma.tur === 'patron' ? 'patron'
+                     : karsilasma.tur === 'elit' ? 'elit' : 'savas');
     global.Ekranlar.ustTazele();
     global.SavasEkrani.basla(run, karsilasma, savasBitti);
   }

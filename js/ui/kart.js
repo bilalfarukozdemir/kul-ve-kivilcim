@@ -96,13 +96,23 @@
 
     var ad = def.ad + (kart.up ? '+' : '');
 
+    // Kart resmi: emoji yerine kart kimliğinden türetilen benzersiz mühür
+    var resim = (global.SANAT && global.SANAT.muhur)
+              ? global.SANAT.muhur(kart.id, def.yol, def.tur)
+              : (IKON[kart.id] || '🔥');
+
+    // Bedel madalyonu yüzeyin DIŞINDA: yüzey overflow:hidden olduğu için
+    // içeride kalsa kırpılırdı.
     el.innerHTML =
-      '<div class="kart-bedel">' + bedelYazi + '</div>' +
-      '<div class="kart-ad">' + kacir(ad) + '</div>' +
-      '<div class="kart-resim">' + (IKON[kart.id] || '🔥') + '</div>' +
-      '<div class="kart-tur">' + (TUR_AD[def.tur] || '') + '</div>' +
-      '<div class="kart-metin"><span>' + metinKur(kart) + '</span></div>' +
-      '<div class="nadir-cizgi"></div>';
+      '<div class="kart-yuzey">' +
+        '<div class="kart-ad">' + kacir(ad) + '</div>' +
+        '<div class="kart-resim">' + resim + '</div>' +
+        '<div class="kart-tur"><span>' + (TUR_AD[def.tur] || '') + '</span></div>' +
+        '<div class="kart-metin"><span>' + metinKur(kart) + '</span></div>' +
+        '<div class="nadir-cizgi"></div>' +
+        '<div class="kart-parlama"></div>' +
+      '</div>' +
+      '<div class="kart-bedel"><span>' + bedelYazi + '</span></div>';
 
     return el;
   }

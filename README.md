@@ -7,8 +7,10 @@
 Türkçe, tarayıcıda çalışan bir **roguelike deckbuilder**. Üç perde, dallanan
 harita, 87 kart, 33 düşman, 38 yadigâr, 18 iksir, 16 olay.
 
-Bağımlılık yok, derleme yok, varlık dosyası yok — ses WebAudio ile
-sentezleniyor, görseller CSS.
+**Tek bir varlık dosyası yok.** Ne resim, ne ses, ne yazı tipi. Düşmanlar elle
+yazılmış SVG siluetler, kart resimleri kartın kimliğinden türetilen mühürler,
+ses efektleri ve müzik WebAudio ile anlık sentezleniyor. Depoda `.png` yok
+çünkü hiçbir yerde gerekmiyor.
 
 **▶ [Tarayıcıda oyna](https://bilalfarukozdemir.github.io/kul-ve-kivilcim/)**
 
@@ -60,7 +62,11 @@ js/data/     cards.js    87 kart (bildirimsel: değer + etki fonksiyonu)
 js/game/     combat.js   savaş motoru — SENKRON, saf, DOM bilmez
              run.js      harita üretimi, ödüller, dükkan, kayıt biçimi
              save.js     localStorage
-js/ui/       audio.js    WebAudio ile sentezlenmiş ses (hiç ses dosyası yok)
+js/ui/       audio.js    sentezlenmiş ses + prosedürel konvolüsyon reverb
+             muzik.js    jeneratif arka plan müziği (Hicaz dizisi)
+             sanat.js    SVG siluetler (25 şekil) + kart mühürleri
+             yanma.js    yanarak yok olma (SVG gürültü maskesiyle aşındırma)
+             arkaplan.js paralaks kül, dip kor ışığı, vinyet
              fx.js       canvas parçacıkları, uçuşan sayılar, ekran sarsıntısı
              kart.js     kart görseli (tek bileşen, üç boyut)
              pencere.js  modal + ipucu altyapısı
@@ -69,6 +75,29 @@ js/ui/       audio.js    WebAudio ile sentezlenmiş ses (hiç ses dosyası yok)
              ekranlar.js ödül, dükkan, kamp, olay, deste, oyun sonu
 js/main.js               ekran yönlendirme, koşu yaşam döngüsü
 ```
+
+### Görsel ve işitsel katman
+
+**Siluetler.** Her düşman elle yazılmış SVG ilkellerinden (elips, çokgen,
+eğri) kurulmuş bir siluet. Üç katman: arkada kor halesi, neredeyse siyah bir
+gövde, gövdeye kırpılmış içten sızan ışık. Aşağı kaydırılmış bir kopya alttan
+kenar ışığı verir — sahnedeki tek ışık kaynağı zemindeki kor.
+
+**Mühürler.** 87 karta tek tek ikon çizmek yerine, her kart kimliğinden
+türetilmiş benzersiz bir işaret alır: merkez biçim türe göre (saldırı sivri,
+güç köşeli, beceri yuvarlak), ışınlar ve yay ise kart adının karmasından.
+Aynı kart her zaman aynı mührü alır.
+
+**Yanma.** `feTurbulence` bir gürültü dokusu üretir; `feColorMatrix` o dokunun
+R kanalını eşikleyerek alfaya taşır. Eşik büyüdükçe ögenin alfası düzensiz
+biçimde erir. Aynı gürültü biraz daha büyük eşikle ikinci kez uygulanınca iki
+maskenin farkı "az sonra yanacak" bandı verir — o bant turuncuya boyanıp kor
+hattı olur. Oynanan kartlar ve ölen düşmanlar bu şekilde yok olur.
+
+**Müzik.** Bestelenmiş bir parça değil, her seferinde yeniden kurulan bir
+doku. Dört katman (drone yatağı, akor pedi, seyrek melodi, nabız perküsyonu)
+**Hicaz** dizisinde çalışır; oyunun durumu katman seviyelerini ve tempoyu
+belirler, geçişler yumuşaktır. Menü sakin, patron savaşı yoğun.
 
 ### Motor / arayüz ayrımı
 

@@ -81,8 +81,10 @@
         if (d.ses === undefined) d.ses = true;
         if (d.hiz === undefined) d.hiz = 1;
         if (d.sarsinti === undefined) d.sarsinti = true;
+        if (d.muzik === undefined) d.muzik = true;
+        if (d.muzikSeviye === undefined) d.muzikSeviye = 0.55;
         return d;
-      }, { ses: true, hiz: 1, sarsinti: true });
+      }, { ses: true, hiz: 1, sarsinti: true, muzik: true, muzikSeviye: 0.55 });
     },
 
     ayarYaz: function (o) {
