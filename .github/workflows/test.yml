@@ -1,0 +1,27 @@
+name: testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  motor:
+    name: Motor testleri
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Birim ve duman testleri
+        run: node tests/run.js
+
+      - name: Denge simülasyonu (kısa)
+        run: node tests/run.js --sim 60
+
+      - name: Karşılaşma tanısı
+        run: node tests/tani.js

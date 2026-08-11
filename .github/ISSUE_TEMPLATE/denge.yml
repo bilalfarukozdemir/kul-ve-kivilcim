@@ -1,0 +1,59 @@
+name: Denge geri bildirimi
+description: Bir şey çok kolay, çok zor, sıkıcı ya da hiç kullanılmıyor
+labels: ["denge"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bu proje için en değerli geri bildirim türü budur. Denge sayılarla
+        ayarlandı — ama **bir savaşın sıkıcı olduğu ölçümle bulunamıyor.**
+
+  - type: dropdown
+    id: tur
+    attributes:
+      label: Ne hakkında?
+      options:
+        - Bir kart çok güçlü
+        - Bir kart çok zayıf / hiç almıyorum
+        - Bir savaş çok zor
+        - Bir savaş çok kolay / sıkıcı
+        - Bir yadigâr dengesiz
+        - Bir olay seçeneği anlamsız
+        - Genel tempo (perde çok uzun / kısa)
+        - Diğer
+    validations:
+      required: true
+
+  - type: input
+    id: ne
+    attributes:
+      label: Hangisi?
+      placeholder: "Patlama kartı / Kül Şövalyesi / Perde 2"
+    validations:
+      required: true
+
+  - type: textarea
+    id: neden
+    attributes:
+      label: Neden böyle hissettirdi?
+      description: |
+        Sayı vermene gerek yok, oynarken ne hissettiğini yaz. "Turu bekleyip
+        Akkor biriktirmek hep doğru seçim gibi geldi, karar kalmadı" gibi.
+    validations:
+      required: true
+
+  - type: input
+    id: tohum
+    attributes:
+      label: Tohum (varsa)
+      placeholder: KARUMEL-472
+    validations:
+      required: false
+
+  - type: input
+    id: zorluk
+    attributes:
+      label: Zorluk ve perde
+      placeholder: "Gezgin, Perde 2"
+    validations:
+      required: false

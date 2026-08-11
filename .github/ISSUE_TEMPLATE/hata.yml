@@ -1,0 +1,60 @@
+name: Hata bildirimi
+description: Oyunda beklenmedik bir şey oldu
+labels: ["hata"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Teşekkürler. Koşular tohumdan üretildiği için **tohumu yazarsan**
+        aynı durumu birebir yeniden oluşturabiliriz.
+
+  - type: input
+    id: tohum
+    attributes:
+      label: Tohum
+      description: Ana menüde veya oyun sonu ekranında yazar.
+      placeholder: KARUMEL-472
+    validations:
+      required: false
+
+  - type: dropdown
+    id: zorluk
+    attributes:
+      label: Zorluk
+      options: [Gezgin, "Kül Yemini", Kâbus]
+    validations:
+      required: false
+
+  - type: textarea
+    id: ne-oldu
+    attributes:
+      label: Ne oldu?
+      description: Ne yaptın, ne bekliyordun, ne gördün?
+    validations:
+      required: true
+
+  - type: input
+    id: konum
+    attributes:
+      label: Nerede oldu?
+      placeholder: "Perde 2, Kat 7, Kül Şövalyesi savaşı"
+    validations:
+      required: false
+
+  - type: textarea
+    id: konsol
+    attributes:
+      label: Konsol çıktısı
+      description: |
+        Tarayıcıda F12 → Console. Kırmızı satır varsa buraya yapıştır.
+      render: text
+    validations:
+      required: false
+
+  - type: input
+    id: tarayici
+    attributes:
+      label: Tarayıcı
+      placeholder: "Chrome 131 / Windows 11"
+    validations:
+      required: false
