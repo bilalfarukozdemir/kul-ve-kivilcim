@@ -132,11 +132,25 @@ input { font: inherit; }
 
 /* ============================== ANA MENÜ ============================== */
 
+/* Menü içeriği kısa ekranlara sığmayabiliyor. `justify-content:center` ile
+   taşan içerik hem üstten hem alttan kırpılır ve kaydırılamaz; bunun yerine
+   içeriği üstten dizip `margin:auto` ile ortalıyoruz — yer varsa ortalanır,
+   yoksa üstten başlar ve kaydırılabilir kalır. */
 #ekran-menu {
-  align-items: center; justify-content: center;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding:
+    calc(10px + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px)
+    calc(10px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
   background: radial-gradient(ellipse at 50% 120%, rgba(58,29,8,.75) 0%,
                               rgba(23,16,11,.55) 45%, transparent 100%);
 }
+/* Arka plan parıltısı kaydırmayla birlikte kaymasın */
+#ekran-menu .menu-arka { position: fixed; }
 .menu-arka {
   position: absolute; inset: 0;
   background:
@@ -151,6 +165,8 @@ input { font: inherit; }
   width: min(560px, 92vw);
   text-align: center;
   padding: 16px 0 24px;
+  margin: auto 0;          /* sığıyorsa dikeyde ortalar, sığmıyorsa üste yapışır */
+  flex: 0 0 auto;          /* içeriği sıkıştırmasın, taşsın ve kaydırılsın */
 }
 
 .oyun-adi {
@@ -598,6 +614,29 @@ input { font: inherit; }
   #haritaIc { width: 96vw; }
 }
 
+/* --- kısa ekran: menü sığsın diye sıkıştır --------------------------------
+   Android'de tarayıcı çubuğu açıkken kullanılabilir yükseklik 560px'in
+   altına inebiliyor; menü o zaman taşıyordu. */
+@media (max-height: 700px) {
+  .oyun-adi { font-size: clamp(30px, 7.5vw, 44px); }
+  .alt-baslik { margin: 8px 0 16px; font-size: 12px; }
+  .menu-dugmeler { gap: 7px; }
+  .ana-dugme { padding: 11px 16px; }
+  .ana-dugme small { margin-top: 2px; }
+  .zorluk-secim { margin: 12px 0 4px; gap: 6px; }
+  .zorluk-dugme { padding: 6px 10px; }
+  .zorluk-dugme i { display: none; }        /* ipucu satırı yer kaplıyor */
+  .tohum-satir { margin-top: 10px; }
+  .menu-ist { margin-top: 12px; }
+  .menu-alt { margin-top: 12px; }
+  .menu-ic { padding: 8px 0 14px; }
+}
+@media (max-height: 540px) {
+  .oyun-adi { font-size: 26px; }
+  .alt-baslik { display: none; }            /* çok kısa ekranda tamamen çıkar */
+  .menu-ist { display: none; }
+}
+
 /* --- telefon: menü, harita ve pencereler ------------------------------ */
 @media (max-width: 560px) {
   :root { --ust: 46px; }
@@ -615,6 +654,7 @@ input { font: inherit; }
   .ana-dugme { width: 88vw; padding: 15px 16px; font-size: 16px; }
   .zorluk-dugme { padding: 9px 12px; }
   .menu-ist { font-size: 11px; gap: 12px; }
+  .menu-ic { padding: 10px 0 18px; }
 
   #haritaBaslik { font-size: 16px; padding: 8px 10px 4px; }
   #haritaIc { width: 100vw; }

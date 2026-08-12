@@ -51,6 +51,8 @@
       yeni.click(); await bek(300);
       if (acikMi() && /Yeni koşu\?/.test(baslik())) { pncTikla(/Yeni koşu başlat/); await bek(300); }
 
+      var sonBaslik = null, ayniSayac = 0;
+
       for (var i = 0; i < 900 && !T.bitti; i++) {
         if (nesil !== window.__surucuNesil) return T;   // yeni sürücü devraldı
         T.adim = i;
@@ -58,6 +60,19 @@
 
         if (acikMi()) {
           var b = baslik();
+
+          /* Takılma dedektörü: aynı pencere uzun süre kapanmıyorsa (ör. bir
+             ödülü reddedince ödül ekranı yeniden açılıyor ve sürücü onu
+             sonsuza dek tıklıyor) alttaki son düğmeye basıp çık. Oyun için
+             kusur değil — insan zaten "Devam"a basar — ama sürücünün
+             ilerlemesi gerekiyor. */
+          if (b === sonBaslik) ayniSayac++; else { sonBaslik = b; ayniSayac = 0; }
+          if (ayniSayac > 30) {
+            var son = qa('.pnc-alt .dugme');
+            if (son.length) { son[son.length - 1].click(); ayniSayac = 0; continue; }
+            T.hata.push('kapanmayan pencere: "' + b + '"');
+            T.bitti = true; break;
+          }
           if (q('.son-baslik')) {
             T.log.push('koşu ' + T.kosu + ' → ' + q('.son-baslik').textContent);
             pncTikla(/Ana menü/); await bek(300);
