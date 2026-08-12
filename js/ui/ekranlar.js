@@ -32,7 +32,8 @@
     document.getElementById('ucAltin').querySelector('b').textContent = run.altin;
 
     var yer = document.getElementById('ucYer');
-    yer.textContent = 'Perde ' + run.perde + ' · Kat ' + (run.kat < 0 ? 0 : run.kat + 1);
+    yer.textContent = global.T('Perde') + ' ' + run.perde + ' · ' +
+                      global.T('Kat') + ' ' + (run.kat < 0 ? 0 : run.kat + 1);
 
     // Yadigârlar
     var yk = document.getElementById('ucYadigarlar');
@@ -43,7 +44,9 @@
       var el = U.el('div', 'yadigar-rozet', def.ikon);
       el.dataset.id = r.id;
       global.Ipucu.bagla(el, function () {
-        return { baslik: def.ad, metin: def.metin, alt: NADIRLIK_AD[def.nadirlik] || '' };
+        return { baslik: global.DIL.v('yadigar', r.id, 'ad', def.ad),
+                 metin: global.DIL.v('yadigar', r.id, 'metin', def.metin),
+                 alt: global.T(NADIRLIK_AD[def.nadirlik] || '') };
       });
       yk.appendChild(el);
     });
@@ -61,25 +64,28 @@
         el.textContent = def.ikon;
         if (oncekiIksirler[i] !== slot.id) el.classList.add('yeni');
         global.Ipucu.bagla(el, function () {
-          return { baslik: def.ad, metin: def.metin,
-                   alt: global.SavasEkrani.aktifMi()
+          return { baslik: global.DIL.v('iksir', slot.id, 'ad', def.ad),
+                   metin: global.DIL.v('iksir', slot.id, 'metin', def.metin),
+                   alt: global.T(global.SavasEkrani.aktifMi()
                         ? 'Kullanmak için tıkla — bedelsiz, sıra harcamaz'
-                        : 'Yalnızca savaşta kullanılır' };
+                        : 'Yalnızca savaşta kullanılır') };
         });
         el.onclick = function () {
           if (global.SavasEkrani.aktifMi()) {
             global.SavasEkrani.iksirTikla(i);
           } else {
-            global.Pencere.onay('İksiri at?', def.ad + ' atılacak. Emin misin?', 'At',
+            global.Pencere.onay(global.T('İksiri at?'),
+              global.DIL.v('iksir', slot.id, 'ad', def.ad) + ' ' + global.T('atılacak. Emin misin?'),
+              global.T('At'),
               function () { run.iksirler[i] = null; ustTazele(); });
           }
         };
       } else {
         el.classList.add('bos');
         global.Ipucu.bagla(el, function () {
-          return { baslik: 'Boş iksir yuvası',
-                   metin: 'İksirler savaş ödüllerinden, dükkandan ve olaylardan gelir.',
-                   alt: 'Savaşta tıklayarak bedelsiz kullanılır; enerji ya da sıra harcamaz.' };
+          return { baslik: global.T('Boş iksir yuvası'),
+                   metin: global.T('İksirler savaş ödüllerinden, dükkandan ve olaylardan gelir.'),
+                   alt: global.T('Savaşta tıklayarak bedelsiz kullanılır; enerji ya da sıra harcamaz.') };
         });
       }
       ik.appendChild(el);
@@ -104,8 +110,9 @@
     var yeni = global.IKSIRLER[id];
     var kap = U.el('div');
     kap.innerHTML = '<p style="text-align:center;color:#cfc4b8;line-height:1.7;margin-bottom:16px">' +
-      'Yuvaların dolu. <b style="color:var(--kor3)">' + yeni.ikon + ' ' + yeni.ad +
-      '</b> için birini bırakabilirsin.</p>';
+      global.T('Yuvaların dolu.') + ' <b style="color:var(--kor3)">' + yeni.ikon + ' ' +
+      global.DIL.v('iksir', id, 'ad', yeni.ad) + '</b> ' +
+      global.T('için birini bırakabilirsin.') + '</p>';
     var raf = U.el('div', 'dukkan-raf');
     raf.style.justifyContent = 'center';
     run.iksirler.forEach(function (slot, i) {
@@ -113,8 +120,10 @@
       var def = global.IKSIRLER[slot.id];
       var saran = U.el('div', 'satilik');
       var sey = U.el('div', 'satilik-sey', def.ikon);
-      global.Ipucu.bagla(sey, function () { return { baslik: def.ad, metin: def.metin }; });
-      var etiket = U.el('div', 'fiyat', def.ad);
+      global.Ipucu.bagla(sey, function () {
+        return { baslik: global.DIL.v('iksir', slot.id, 'ad', def.ad),
+                 metin: global.DIL.v('iksir', slot.id, 'metin', def.metin) }; });
+      var etiket = U.el('div', 'fiyat', global.DIL.v('iksir', slot.id, 'ad', def.ad));
       etiket.style.color = 'var(--kul2)';
       saran.appendChild(sey); saran.appendChild(etiket);
       sey.onclick = function () {
@@ -129,9 +138,10 @@
     kap.appendChild(raf);
 
     global.Pencere.ac({
-      baslik: 'İksir yuvan dolu', genislik: 'dar', govde: kap,
+      baslik: global.T('İksir yuvan dolu'), genislik: 'dar', govde: kap,
       kapatilabilir: false, xIle: false,
-      dugmeler: [{ yazi: 'Yeni iksiri bırak', ol: function () { if (bitince) bitince(false); } }]
+      dugmeler: [{ yazi: global.T('Yeni iksiri bırak'),
+                   ol: function () { if (bitince) bitince(false); } }]
     });
   }
 
@@ -184,14 +194,14 @@
       '<div style="font-size:58px;margin-bottom:8px;filter:drop-shadow(0 0 22px rgba(251,191,36,.55))">' +
       def.ikon + '</div>' +
       '<div style="font-family:var(--serif);font-size:22px;color:#ffe0b0;margin-bottom:4px">' +
-      def.ad + '</div>' +
+      global.DIL.v('yadigar', id, 'ad', def.ad) + '</div>' +
       '<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--kul2);margin-bottom:14px">' +
-      (NADIRLIK_AD[def.nadirlik] || '') + '</div>' +
+      global.T(NADIRLIK_AD[def.nadirlik] || '') + '</div>' +
       '<div style="font-size:14px;line-height:1.7;color:#ddd0c2;max-width:44ch;margin:0 auto">' +
-      def.metin + '</div>';
+      global.DIL.v('yadigar', id, 'metin', def.metin) + '</div>';
     global.Pencere.ac({
-      baslik: 'Yadigâr', genislik: 'dar', govde: kap, kapatilabilir: false, xIle: false,
-      dugmeler: [{ yazi: 'Al', sinif: 'birincil', ol: function () { ustTazele(); if (bitince) bitince(); } }]
+      baslik: global.T('Yadigâr'), genislik: 'dar', govde: kap, kapatilabilir: false, xIle: false,
+      dugmeler: [{ yazi: global.T('Al'), sinif: 'birincil', ol: function () { ustTazele(); if (bitince) bitince(); } }]
     });
   }
 
@@ -213,9 +223,9 @@
       kap.appendChild(saran);
     });
     global.Pencere.ac({
-      baslik: baslik, govde: kap, genislik: 'genis',
+      baslik: global.T(baslik), govde: kap, genislik: 'genis',
       kapatilabilir: !zorunlu, xIle: !zorunlu,
-      dugmeler: zorunlu ? [] : [{ yazi: 'Vazgeç', ol: function () { cb(null); } }]
+      dugmeler: zorunlu ? [] : [{ yazi: global.T('Vazgeç'), ol: function () { cb(null); } }]
     });
   }
 
@@ -241,9 +251,10 @@
       kap.appendChild(saran);
     });
     global.Pencere.ac({
-      baslik: 'Bir kart seç', govde: kap, genislik: 'genis',
+      baslik: global.T('Bir kart seç'), govde: kap, genislik: 'genis',
       kapatilabilir: false, xIle: false,
-      dugmeler: zorunlu ? [] : [{ yazi: 'Hiçbirini alma', ol: function () { if (bitince) bitince(null); } }]
+      dugmeler: zorunlu ? [] : [{ yazi: global.T('Hiçbirini alma'),
+                                  ol: function () { if (bitince) bitince(null); } }]
     });
   }
 
@@ -259,13 +270,19 @@
       oduller.forEach(function (o, i) {
         var b = U.el('button', 'odul' + (alinan[i] ? ' alindi' : ''));
         var ikon = '', ad = '', alt = '';
-        if (o.tip === 'altin') { ikon = '🪙'; ad = o.miktar + ' altın'; }
+        if (o.tip === 'altin') { ikon = '🪙'; ad = o.miktar + ' ' + global.T('altın'); }
         else if (o.tip === 'iksir') {
-          var pd = global.IKSIRLER[o.id]; ikon = pd.ikon; ad = pd.ad; alt = pd.metin;
-        } else if (o.tip === 'kart') { ikon = '🂠'; ad = 'Kart ödülü'; alt = '3 kart arasından seç'; }
+          var pd = global.IKSIRLER[o.id]; ikon = pd.ikon;
+          ad = global.DIL.v('iksir', o.id, 'ad', pd.ad);
+          alt = global.DIL.v('iksir', o.id, 'metin', pd.metin);
+        } else if (o.tip === 'kart') { ikon = '🂠'; ad = global.T('Kart ödülü');
+                                       alt = global.T('3 kart arasından seç'); }
         else if (o.tip === 'yadigar') {
-          var yd = global.YADIGARLAR[o.id]; ikon = yd.ikon; ad = yd.ad; alt = yd.metin;
-        } else if (o.tip === 'yadigarSecim') { ikon = '👑'; ad = 'Patron yadigârı'; alt = 'Üçünden birini seç'; }
+          var yd = global.YADIGARLAR[o.id]; ikon = yd.ikon;
+          ad = global.DIL.v('yadigar', o.id, 'ad', yd.ad);
+          alt = global.DIL.v('yadigar', o.id, 'metin', yd.metin);
+        } else if (o.tip === 'yadigarSecim') { ikon = '👑'; ad = global.T('Patron yadigârı');
+                                               alt = global.T('Üçünden birini seç'); }
 
         b.innerHTML = '<span class="o-ikon">' + ikon + '</span>' +
                       '<span class="o-ad">' + ad + (alt ? '<small>' + alt + '</small>' : '') + '</span>' +
@@ -316,11 +333,11 @@
 
     function ac() {
       global.Pencere.ac({
-        baslik: 'Zafer', not: 'Ödülleri al',
+        baslik: global.T('Zafer'), not: global.T('Ödülleri al'),
         govde: govde(), tazele: govde,
         kapatilabilir: false, xIle: false,
         dugmeler: [{
-          yazi: hepsiAlindiMi() ? 'Devam' : 'Kalanları bırak ve devam et',
+          yazi: global.T(hepsiAlindiMi() ? 'Devam' : 'Kalanları bırak ve devam et'),
           sinif: 'birincil',
           ol: function () { if (bitince) bitince(); }
         }]
@@ -337,8 +354,10 @@
       var b = U.el('button', 'secenek');
       b.style.cssText = 'width:230px;align-items:center;text-align:center';
       b.innerHTML = '<div style="font-size:38px">' + def.ikon + '</div>' +
-                    '<b style="font-family:var(--serif);font-size:16px">' + def.ad + '</b>' +
-                    '<span style="font-size:12.5px;color:#cfc4b8;line-height:1.55">' + def.metin + '</span>';
+                    '<b style="font-family:var(--serif);font-size:16px">' +
+                    global.DIL.v('yadigar', id, 'ad', def.ad) + '</b>' +
+                    '<span style="font-size:12.5px;color:#cfc4b8;line-height:1.55">' +
+                    global.DIL.v('yadigar', id, 'metin', def.metin) + '</span>';
       b.onclick = function () {
         global.Pencere.kapat();
         run.yadigarEkle(id);
@@ -347,7 +366,7 @@
       kap.appendChild(b);
     });
     global.Pencere.ac({
-      baslik: 'Patron yadigârı — birini seç', govde: kap, genislik: 'genis',
+      baslik: global.T('Patron yadigârı — birini seç'), govde: kap, genislik: 'genis',
       kapatilabilir: false, xIle: false
     });
   }
@@ -363,11 +382,11 @@
     kap.style.textAlign = 'center';
     kap.innerHTML = '<div style="font-size:64px;margin-bottom:10px">📦</div>' +
       '<p style="font-family:var(--serif);font-size:15.5px;color:#ddd0c2;line-height:1.7">' +
-      'Küllerin altında, kilidi çoktan erimiş bir sandık.</p>';
+      global.T('Küllerin altında, kilidi çoktan erimiş bir sandık.') + '</p>';
     global.Pencere.ac({
-      baslik: 'Hazine', genislik: 'dar', govde: kap, kapatilabilir: false, xIle: false,
+      baslik: global.T('Hazine'), genislik: 'dar', govde: kap, kapatilabilir: false, xIle: false,
       dugmeler: [{
-        yazi: 'Sandığı aç', sinif: 'birincil',
+        yazi: global.T('Sandığı aç'), sinif: 'birincil',
         ol: function () {
           run.altinEkle(altin);
           global.SES.altin();
@@ -389,14 +408,15 @@
 
     var kap = U.el('div');
     kap.innerHTML = '<div class="olay-art">🏕️</div>' +
-      '<p class="olay-metin">Ateşin başında bir mola. Ne yaparsan yap, sabah olduğunda ' +
-      'yolun geri kalanı seni bekliyor olacak.</p>';
+      '<p class="olay-metin">' + global.T('Ateşin başında bir mola. Ne yaparsan yap, ' +
+      'sabah olduğunda yolun geri kalanı seni bekliyor olacak.') + '</p>';
 
     var liste = U.el('div', 'secenek-liste');
 
     var dinlen = U.el('button', 'secenek');
-    dinlen.innerHTML = '<b>🔥 Dinlen</b><i>' + iyilesme + ' can iyileş' +
-      (run.hp >= run.maxHp ? ' (canın zaten dolu)' : '') + '</i>';
+    dinlen.innerHTML = '<b>🔥 ' + global.T('Dinlen') + '</b><i>' +
+      global.T('{n} can iyileş').replace('{n}', iyilesme) +
+      (run.hp >= run.maxHp ? ' (' + global.T('canın zaten dolu') + ')' : '') + '</i>';
     dinlen.onclick = function () {
       global.SES.iyilesme();
       var kaz = run.iyilestir(iyilesme);
@@ -409,8 +429,9 @@
     liste.appendChild(dinlen);
 
     var demirci = U.el('button', 'secenek');
-    demirci.innerHTML = '<b>⚒️ Demirci</b><i>' + yukseltmeSayisi + ' kart yükselt' +
-      (yukseltilebilir.length ? '' : ' (yükseltilecek kart yok)') + '</i>';
+    demirci.innerHTML = '<b>⚒️ ' + global.T('Demirci') + '</b><i>' +
+      global.T('{n} kart yükselt').replace('{n}', yukseltmeSayisi) +
+      (yukseltilebilir.length ? '' : ' (' + global.T('yükseltilecek kart yok') + ')') + '</i>';
     if (!yukseltilebilir.length) demirci.disabled = true;
     demirci.onclick = function () {
       global.Pencere.kapat();
@@ -418,7 +439,7 @@
       function tur() {
         var aday = run.deste.filter(global.yukseltilebilir);
         if (!kalan || !aday.length) { bitince(); return; }
-        kartSec('Yükseltilecek kartı seç' + (yukseltmeSayisi > 1 ?
+        kartSec(global.T('Yükseltilecek kartı seç') + (yukseltmeSayisi > 1 ?
                 ' (' + (yukseltmeSayisi - kalan + 1) + '/' + yukseltmeSayisi + ')' : ''),
                 aday, function (k) {
           if (k) {
@@ -437,7 +458,7 @@
 
     kap.appendChild(liste);
     global.Pencere.ac({
-      baslik: 'Kamp Ateşi', govde: kap, kapatilabilir: false, xIle: false
+      baslik: global.T('Kamp Ateşi'), govde: kap, kapatilabilir: false, xIle: false
     });
   }
 
@@ -450,15 +471,19 @@
 
     function ciz() {
       var kap = U.el('div');
+      var cev = global.DIL.v('olay', olayId, 's', null);
       kap.innerHTML = '<div class="olay-art">' + olay.art + '</div>' +
-                      '<p class="olay-metin">' + olay.metin + '</p>';
+                      '<p class="olay-metin">' +
+                      global.DIL.v('olay', olayId, 'metin', olay.metin) + '</p>';
       var liste = U.el('div', 'secenek-liste');
       olay.secenekler.forEach(function (secenek, i) {
         var b = U.el('button', 'secenek');
         var uygun = !secenek.kosul || secenek.kosul(run);
-        b.innerHTML = '<b>' + secenek.yazi + '</b>' +
-                      (secenek.ipucu ? '<i>' + secenek.ipucu + '</i>' : '');
-        if (!uygun) { b.disabled = true; b.innerHTML += '<i>— koşul sağlanmıyor —</i>'; }
+        var yazi = (cev && cev[i] && cev[i].yazi) || secenek.yazi;
+        var ipucu = (cev && cev[i] && cev[i].ipucu !== undefined) ? cev[i].ipucu : secenek.ipucu;
+        b.innerHTML = '<b>' + yazi + '</b>' + (ipucu ? '<i>' + ipucu + '</i>' : '');
+        if (!uygun) { b.disabled = true;
+                      b.innerHTML += '<i>— ' + global.T('koşul sağlanmıyor') + ' —</i>'; }
         else b.onclick = function () { secimYap(i); };
         liste.appendChild(b);
       });
@@ -475,17 +500,18 @@
         ustTazele();
         var kap = U.el('div');
         kap.innerHTML = '<div class="olay-art">' + olay.art + '</div>' +
-                        '<p class="sonuc-metin">' + metin + '</p>';
+                        '<p class="sonuc-metin">' + global.DIL.uzun(metin) + '</p>';
         global.Pencere.ac({
-          baslik: olay.ad, govde: kap, genislik: 'dar',
+          baslik: global.DIL.v('olay', olayId, 'ad', olay.ad), govde: kap, genislik: 'dar',
           kapatilabilir: false, xIle: false,
-          dugmeler: [{ yazi: 'Devam', sinif: 'birincil', ol: bitince }]
+          dugmeler: [{ yazi: global.T('Devam'), sinif: 'birincil', ol: bitince }]
         });
       });
     }
 
     global.Pencere.ac({
-      baslik: olay.ad, govde: ciz(), kapatilabilir: false, xIle: false
+      baslik: global.DIL.v('olay', olayId, 'ad', olay.ad), govde: ciz(),
+      kapatilabilir: false, xIle: false
     });
   }
 
@@ -503,7 +529,7 @@
 
       // Kartlar
       var b1 = U.el('div', 'dukkan-bolum');
-      b1.appendChild(U.el('h3', null, 'Kartlar'));
+      b1.appendChild(U.el('h3', null, global.T('Kartlar')));
       var raf1 = U.el('div', 'dukkan-raf');
       d.kartlar.forEach(function (urun) {
         var kart = global.yeniKart(urun.id, false);
@@ -526,14 +552,16 @@
 
       // İksirler
       var b2 = U.el('div', 'dukkan-bolum');
-      b2.appendChild(U.el('h3', null, 'İksirler'));
+      b2.appendChild(U.el('h3', null, global.T('İksirler')));
       var raf2 = U.el('div', 'dukkan-raf');
       d.iksirler.forEach(function (urun) {
         var def = global.IKSIRLER[urun.id];
         var saran = U.el('div', 'satilik' + (urun.satildi ? ' satildi' : '') +
                                 (fiyatUygun(urun.fiyat) ? '' : ' pahali'));
         var sey = U.el('div', 'satilik-sey', def.ikon);
-        global.Ipucu.bagla(sey, function () { return { baslik: def.ad, metin: def.metin }; });
+        global.Ipucu.bagla(sey, function () {
+          return { baslik: global.DIL.v('iksir', urun.id, 'ad', def.ad),
+                   metin: global.DIL.v('iksir', urun.id, 'metin', def.metin) }; });
         saran.appendChild(sey);
         var f = U.el('div', 'fiyat'); f.innerHTML = '🪙 ' + urun.fiyat;
         saran.appendChild(f);
@@ -562,7 +590,7 @@
       // Yadigârlar
       if (d.yadigarlar.length) {
         var b3 = U.el('div', 'dukkan-bolum');
-        b3.appendChild(U.el('h3', null, 'Yadigârlar'));
+        b3.appendChild(U.el('h3', null, global.T('Yadigârlar')));
         var raf3 = U.el('div', 'dukkan-raf');
         d.yadigarlar.forEach(function (urun) {
           var def = global.YADIGARLAR[urun.id];
@@ -571,7 +599,9 @@
                                   (fiyatUygun(urun.fiyat) ? '' : ' pahali'));
           var sey = U.el('div', 'satilik-sey', def.ikon);
           global.Ipucu.bagla(sey, function () {
-            return { baslik: def.ad, metin: def.metin, alt: NADIRLIK_AD[def.nadirlik] };
+            return { baslik: global.DIL.v('yadigar', urun.id, 'ad', def.ad),
+                     metin: global.DIL.v('yadigar', urun.id, 'metin', def.metin),
+                     alt: global.T(NADIRLIK_AD[def.nadirlik]) };
           });
           saran.appendChild(sey);
           var f = U.el('div', 'fiyat'); f.innerHTML = '🪙 ' + urun.fiyat;
@@ -591,16 +621,19 @@
 
       // Kart sildirme
       var b4 = U.el('div', 'dukkan-bolum');
-      b4.appendChild(U.el('h3', null, 'Hizmet'));
+      b4.appendChild(U.el('h3', null, global.T('Hizmet')));
       var sil = U.el('button', 'secenek');
       sil.style.maxWidth = '340px';
       var ucret = run.silmeFiyati();
-      sil.innerHTML = '<b>🔥 Kart yaktır</b><i>Destenden bir kartı kalıcı olarak çıkar — 🪙 ' + ucret + '</i>';
-      if (d.silmeYapildi) { sil.disabled = true; sil.innerHTML = '<b>🔥 Kart yaktır</b><i>Bu dükkanda kullanıldı</i>'; }
+      sil.innerHTML = '<b>🔥 ' + global.T('Kart yaktır') + '</b><i>' +
+        global.T('Destenden bir kartı kalıcı olarak çıkar') + ' — 🪙 ' + ucret + '</i>';
+      if (d.silmeYapildi) { sil.disabled = true;
+        sil.innerHTML = '<b>🔥 ' + global.T('Kart yaktır') + '</b><i>' +
+          global.T('Bu dükkanda kullanıldı') + '</i>'; }
       else if (!fiyatUygun(ucret) || run.deste.length <= 5) sil.disabled = true;
       else sil.onclick = function () {
         global.Pencere.kapat();
-        kartSec('Yakılacak kartı seç', run.deste.slice(), function (k) {
+        kartSec(global.T('Yakılacak kartı seç'), run.deste.slice(), function (k) {
           if (k && run.kartSilmeSatinAl(k)) {
             d.silmeYapildi = true;
             global.SES.tuket();
@@ -616,17 +649,17 @@
     }
 
     function yetersiz() {
-      global.FX.sayi(global.innerWidth / 2, global.innerHeight * 0.5, 'Altının yetmiyor',
+      global.FX.sayi(global.innerWidth / 2, global.innerHeight * 0.5, global.T('Altının yetmiyor'),
                      { renk: '#e0484a', boy: 20 });
       global.SES.tik();
     }
 
     function ac() {
       global.Pencere.ac({
-        baslik: 'Dükkan', not: 'Kesende 🪙 ' + run.altin,
+        baslik: global.T('Dükkan'), not: global.T('Kesende') + ' 🪙 ' + run.altin,
         govde: govde(), tazele: govde, genislik: 'genis',
         kapatilabilir: false, xIle: false,
-        dugmeler: [{ yazi: 'Ayrıl', sinif: 'birincil', ol: bitince }]
+        dugmeler: [{ yazi: global.T('Ayrıl'), sinif: 'birincil', ol: bitince }]
       });
     }
     ac();
@@ -662,9 +695,9 @@
     });
 
     global.Pencere.ac({
-      baslik: 'Desten', not: run.deste.length + ' kart',
+      baslik: global.T('Desten'), not: run.deste.length + ' ' + global.T('kart'),
       govde: kap, genislik: 'genis',
-      dugmeler: [{ yazi: 'Kapat' }]
+      dugmeler: [{ yazi: global.T('Kapat') }]
     });
   }
 
@@ -679,11 +712,12 @@
     var kap = U.el('div');
     kap.innerHTML =
       '<div class="son-baslik ' + (kazandi ? 'zafer' : 'yenilgi') + '">' +
-        (kazandi ? 'İLK ALEV SÖNDÜ' : 'KÜLE DÖNDÜN') + '</div>' +
+        global.T(kazandi ? 'İLK ALEV SÖNDÜ' : 'KÜLE DÖNDÜN') + '</div>' +
       '<p style="text-align:center;color:var(--kul2);font-size:13.5px;line-height:1.7">' +
         (kazandi
-          ? 'Kule sessiz. Elindeki kor hâlâ sıcak — ve artık sadece senin.'
-          : (olduren ? olduren + ' seni durdurdu.' : 'Yolculuğun burada bitti.')) +
+          ? global.T('Kule sessiz. Elindeki kor hâlâ sıcak — ve artık sadece senin.')
+          : (olduren ? olduren + ' ' + global.T('seni durdurdu.')
+                     : global.T('Yolculuğun burada bitti.'))) +
       '</p>';
 
     var ozet = U.el('div', 'son-ozet');
@@ -692,25 +726,27 @@
       k.innerHTML = '<b>' + v + '</b><span>' + e + '</span>';
       ozet.appendChild(k);
     }
-    kutu('P' + run.perde + ' · ' + (run.kat < 0 ? 0 : run.kat + 1), 'Ulaşılan kat');
-    kutu(run.ist.savas, 'Savaş');
-    kutu(run.ist.elit, 'Elit');
-    kutu(run.deste.length, 'Kart');
-    kutu(run.yadigarlar.length, 'Yadigâr');
-    kutu(run.ist.altinKazanc, 'Toplam altın');
+    kutu('P' + run.perde + ' · ' + (run.kat < 0 ? 0 : run.kat + 1), global.T('Ulaşılan kat'));
+    kutu(run.ist.savas, global.T('Savaş'));
+    kutu(run.ist.elit, global.T('Elit'));
+    kutu(run.deste.length, global.T('kart'));
+    kutu(run.yadigarlar.length, global.T('Yadigâr'));
+    kutu(run.ist.altinKazanc, global.T('Toplam altın'));
     kap.appendChild(ozet);
 
     var alt = U.el('p');
     alt.style.cssText = 'text-align:center;font-size:12px;color:var(--kul2);margin-top:6px';
-    alt.textContent = 'Tohum: ' + run.tohum + '  ·  ' + global.ZORLUKLAR[run.zorluk].ad +
-                      '  ·  Toplam koşu: ' + ist.kosu + ' · Zafer: ' + ist.zafer;
+    alt.textContent = global.T('Tohum') + ': ' + run.tohum + '  ·  ' +
+                      global.T(global.ZORLUKLAR[run.zorluk].ad) +
+                      '  ·  ' + global.T('Toplam koşu') + ': ' + ist.kosu +
+                      ' · ' + global.T('Zafer') + ': ' + ist.zafer;
     kap.appendChild(alt);
 
     // Deste özeti
     var dbaslik = U.el('h3');
     dbaslik.style.cssText = 'text-align:center;font-family:var(--serif);font-weight:400;' +
                             'font-size:15px;color:var(--kul);margin:18px 0 10px';
-    dbaslik.textContent = 'Son desten';
+    dbaslik.textContent = global.T('Son desten');
     kap.appendChild(dbaslik);
     var izgara = U.el('div', 'deste-izgara');
     var gruplar = {};
@@ -732,7 +768,7 @@
     global.Pencere.ac({
       govde: kap, genislik: 'genis', kapatilabilir: false, xIle: false,
       dugmeler: [{
-        yazi: 'Ana menü', sinif: 'birincil',
+        yazi: global.T('Ana menü'), sinif: 'birincil',
         ol: function () { global.Oyun.menuyeDon(); }
       }]
     });
@@ -781,8 +817,9 @@
       '</ul></div>';
 
     global.Pencere.ac({
-      baslik: 'Nasıl oynanır', govde: h,
-      dugmeler: [{ yazi: 'Anladım', sinif: 'birincil' }]
+      baslik: global.T('Nasıl oynanır'), govde: global.T('__yardim__') !== '__yardim__'
+              ? global.T('__yardim__') : h,
+      dugmeler: [{ yazi: global.T('Anladım'), sinif: 'birincil' }]
     });
   }
 
@@ -792,10 +829,10 @@
 
     function satir(etiket, secenekler, mevcut, degisti) {
       var s = U.el('div', 'ayar-satir');
-      s.appendChild(U.el('span', null, etiket));
+      s.appendChild(U.el('span', null, global.T(etiket)));
       var g = U.el('div', 'secim-grup');
       secenekler.forEach(function (o) {
-        var b = U.el('button', o.v === mevcut ? 'secili' : '', o.ad);
+        var b = U.el('button', o.v === mevcut ? 'secili' : '', global.T(o.ad));
         b.onclick = function () {
           global.SES.tik();
           degisti(o.v);
@@ -808,6 +845,15 @@
       kap.appendChild(s);
     }
 
+    // Dil satırı en üstte: değişince pencere yeniden çizilir
+    satir('Dil', global.DIL.diller.map(function (d) { return { ad: d.ad, v: d.kod }; }),
+      global.DIL.simdi(), function (v) {
+        a.dil = v; global.Kayit.ayarYaz(a);
+        global.DIL.ayarla(v);
+        global.Pencere.kapat();
+        if (global.Ekranlar.ustTazele) global.Ekranlar.ustTazele();
+        ayarlar();
+      });
     satir('Ses efektleri', [{ ad: 'Açık', v: true }, { ad: 'Kapalı', v: false }], a.ses,
       function (v) {
         a.ses = v; global.SES.ayar(v);
@@ -834,8 +880,8 @@
       });
 
     global.Pencere.ac({
-      baslik: 'Ayarlar', genislik: 'dar', govde: kap,
-      dugmeler: [{ yazi: 'Kapat' }]
+      baslik: global.T('Ayarlar'), genislik: 'dar', govde: kap,
+      dugmeler: [{ yazi: global.T('Kapat') }]
     });
   }
 

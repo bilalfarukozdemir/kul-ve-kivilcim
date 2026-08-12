@@ -44,6 +44,13 @@
     'Öfke', 'Zırh', 'Korku', 'Kırık', 'Güç', 'Köz', 'Tüket'
   ];
 
+  // İngilizce anahtar kelimeler (altı çizilenler)
+  var ANAHTARLAR_EN = [
+    'Vulnerable', 'Dexterity', 'Strength', 'Artifact', 'Plating', 'Resolve',
+    'Exhausts', 'Exhaust', 'Chains', 'Thorns', 'Ember', 'Burn', 'Weak',
+    'Frail', 'Echo', 'Rage', 'Char', 'Coals', 'Fear', 'Daze', 'Block', 'Retain'
+  ];
+
   function kacir(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
@@ -51,7 +58,7 @@
   /** Kart metnini değerlerle doldur, yükseltilenleri vurgula, kelimeleri işaretle */
   function metinKur(kart) {
     var def = global.KARTLAR[kart.id];
-    var ham = def.metin || '';
+    var ham = global.DIL.v('kart', kart.id, 'metin', def.metin) || '';
     // 'normal|yükseltilmiş' biçimi
     if (ham.indexOf('|') >= 0) {
       var parcalar = ham.split('|');
@@ -66,8 +73,9 @@
       var sinif = degisen[k] ? ' class="arti"' : '';
       return '<em' + sinif + '>' + v[k] + '</em>';
     });
-    for (var i = 0; i < ANAHTARLAR.length; i++) {
-      var a = ANAHTARLAR[i];
+    var liste = global.DIL.simdi() === 'en' ? ANAHTARLAR_EN : ANAHTARLAR;
+    for (var i = 0; i < liste.length; i++) {
+      var a = liste[i];
       s = s.replace(new RegExp('(?<![\\w>])' + a + '(?![\\w<])', 'g'),
                     '<span class="kw">' + a + '</span>');
     }
@@ -94,7 +102,7 @@
               : (kart.up && def.ustBedel !== undefined ? def.ustBedel : def.bedel);
     var bedelYazi = bedel === -1 ? 'X' : bedel;
 
-    var ad = def.ad + (kart.up ? '+' : '');
+    var ad = global.DIL.v('kart', kart.id, 'ad', def.ad) + (kart.up ? '+' : '');
 
     // Kart resmi: emoji yerine kart kimliğinden türetilen benzersiz mühür
     var resim = (global.SANAT && global.SANAT.muhur)
@@ -107,7 +115,7 @@
       '<div class="kart-yuzey">' +
         '<div class="kart-ad">' + kacir(ad) + '</div>' +
         '<div class="kart-resim">' + resim + '</div>' +
-        '<div class="kart-tur"><span>' + (TUR_AD[def.tur] || '') + '</span></div>' +
+        '<div class="kart-tur"><span>' + global.T(TUR_AD[def.tur] || '') + '</span></div>' +
         '<div class="kart-metin"><span>' + metinKur(kart) + '</span></div>' +
         '<div class="nadir-cizgi"></div>' +
         '<div class="kart-parlama"></div>' +
@@ -122,7 +130,8 @@
     var def = global.KARTLAR[kart.id];
     var tmp = document.createElement('div');
     tmp.innerHTML = metinKur(kart);
-    return def.ad + (kart.up ? '+' : '') + ' — ' + tmp.textContent;
+    return global.DIL.v('kart', kart.id, 'ad', def.ad) + (kart.up ? '+' : '') +
+           ' — ' + tmp.textContent;
   }
 
   global.KartUI = { olustur: olustur, ozet: ozet, ikon: IKON, metinKur: metinKur };

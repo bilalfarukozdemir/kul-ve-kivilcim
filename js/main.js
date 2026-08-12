@@ -21,6 +21,7 @@
     global.HaritaEkrani.kur();
 
     var a = global.Kayit.ayarOku();
+    global.DIL.ayarla(a.dil || 'tr');
     global.SES.ayar(a.ses);
     global.SavasEkrani.hizAyar(a.hiz);
     global.FX.sarsintiAyar(a.sarsinti);
@@ -99,19 +100,21 @@
     var kayit = global.Kayit.oku();
     if (kayit) {
       var devam = U.el('button', 'ana-dugme vurgu');
-      devam.innerHTML = 'Koşuya Devam Et<small>Perde ' + kayit.perde + ' · Kat ' +
+      devam.innerHTML = global.T('Koşuya Devam Et') + '<small>' + global.T('Perde') + ' ' +
+                        kayit.perde + ' · ' + global.T('Kat') + ' ' +
                         (kayit.kat < 0 ? 0 : kayit.kat + 1) + ' · ❤ ' + kayit.hp + '/' +
                         kayit.maxHp + '</small>';
       devam.onclick = function () { global.SES.dugme(); devamEt(); };
       dk.appendChild(devam);
     }
 
-    var yeni = U.el('button', 'ana-dugme' + (kayit ? '' : ' vurgu'), 'Yeni Koşu');
+    var yeni = U.el('button', 'ana-dugme' + (kayit ? '' : ' vurgu'), global.T('Yeni Koşu'));
     yeni.onclick = function () {
       global.SES.dugme();
       if (kayit) {
-        global.Pencere.onay('Yeni koşu?',
-          'Devam eden koşun silinecek. Emin misin?', 'Yeni koşu başlat', yeniKosu);
+        global.Pencere.onay(global.T('Yeni koşu?'),
+          global.T('Devam eden koşun silinecek. Emin misin?'),
+          global.T('Yeni koşu başlat'), yeniKosu);
       } else yeniKosu();
     };
     dk.appendChild(yeni);
@@ -121,7 +124,7 @@
     U.clear(zs);
     global.ZORLUKLAR.forEach(function (z, i) {
       var b = U.el('button', 'zorluk-dugme' + (i === zorluk ? ' secili' : ''));
-      b.innerHTML = '<b>' + z.ad + '</b><i>' + z.ipucu + '</i>';
+      b.innerHTML = '<b>' + global.T(z.ad) + '</b><i>' + global.T(z.ipucu) + '</i>';
       b.onclick = function () {
         global.SES.tik(); zorluk = i; menuCiz();
       };
@@ -134,10 +137,10 @@
     // İstatistik
     var ist = global.Kayit.istOku();
     var mi = document.getElementById('menuIst');
-    mi.innerHTML = '<span>Koşu: <b>' + ist.kosu + '</b></span>' +
-                   '<span>Zafer: <b>' + ist.zafer + '</b></span>' +
-                   '<span>En uzak: <b>P' + (ist.enIyiPerde || 1) + ' · Kat ' +
-                   ((ist.enIyiKat || 0) + 1) + '</b></span>';
+    mi.innerHTML = '<span>' + global.T('Koşu') + ': <b>' + ist.kosu + '</b></span>' +
+                   '<span>' + global.T('Zafer') + ': <b>' + ist.zafer + '</b></span>' +
+                   '<span>' + global.T('En uzak') + ': <b>P' + (ist.enIyiPerde || 1) + ' · ' +
+                   global.T('Kat') + ' ' + ((ist.enIyiKat || 0) + 1) + '</b></span>';
   }
 
   /* ------------------------------------------------------------------ */
@@ -250,13 +253,13 @@
     run.sonrakiPerde();
     global.Ekranlar.ustTazele();
     global.Pencere.ac({
-      baslik: 'Perde ' + oncekiPerde + ' bitti', genislik: 'dar',
+      baslik: global.T('Perde') + ' ' + oncekiPerde + ' ' + global.T('bitti'), genislik: 'dar',
       kapatilabilir: false, xIle: false,
       govde: '<div class="olay-art">🌒</div><p class="olay-metin">' +
-             ['', 'Ovaların külü ardında kaldı. İleride bir şehrin iskeleti yükseliyor.',
-              'Şehir sustu. Sıcaklık artıyor — kaynağa yaklaşıyorsun.'][oncekiPerde] +
-             '</p><p class="sonuc-metin">Yaraların bir kısmı sarıldı.</p>',
-      dugmeler: [{ yazi: 'Devam et', sinif: 'birincil', ol: haritayaGit }]
+             global.T(['', 'Ovaların külü ardında kaldı. İleride bir şehrin iskeleti yükseliyor.',
+              'Şehir sustu. Sıcaklık artıyor — kaynağa yaklaşıyorsun.'][oncekiPerde]) +
+             '</p><p class="sonuc-metin">' + global.T('Yaraların bir kısmı sarıldı.') + '</p>',
+      dugmeler: [{ yazi: global.T('Devam et'), sinif: 'birincil', ol: haritayaGit }]
     });
   }
 
@@ -304,17 +307,19 @@
 
   function oyunIciMenu() {
     global.Pencere.ac({
-      baslik: 'Menü', genislik: 'dar',
+      baslik: global.T('Menü'), genislik: 'dar',
       govde: '<p style="text-align:center;color:var(--kul2);font-size:13px;line-height:1.7">' +
-             'Koşun her odada otomatik kaydediliyor.<br>Tohum: <b style="color:var(--kor3)">' +
+             global.T('Koşun her odada otomatik kaydediliyor.') +
+             '<br>' + global.T('Tohum') + ': <b style="color:var(--kor3)">' +
              run.tohum + '</b></p>',
       dugmeler: [
-        { yazi: 'Devam', sinif: 'birincil' },
-        { yazi: 'Nasıl oynanır', kapat: true, ol: function () { global.Ekranlar.yardim(); } },
-        { yazi: 'Ayarlar', kapat: true, ol: function () { global.Ekranlar.ayarlar(); } },
-        { yazi: 'Koşuyu bırak', sinif: 'tehlike', kapat: true, ol: function () {
-            global.Pencere.onay('Koşuyu bırak?',
-              'Bu koşu sona erecek ve kaydın silinecek.', 'Bırak', function () {
+        { yazi: global.T('Devam'), sinif: 'birincil' },
+        { yazi: global.T('Nasıl oynanır'), kapat: true, ol: function () { global.Ekranlar.yardim(); } },
+        { yazi: global.T('Ayarlar'), kapat: true, ol: function () { global.Ekranlar.ayarlar(); } },
+        { yazi: global.T('Koşuyu bırak'), sinif: 'tehlike', kapat: true, ol: function () {
+            global.Pencere.onay(global.T('Koşuyu bırak?'),
+              global.T('Bu koşu sona erecek ve kaydın silinecek.'),
+              global.T('Bırak'), function () {
                 global.Kayit.sil(); menuyeDon();
               });
           } }

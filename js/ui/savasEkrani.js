@@ -53,9 +53,9 @@
       oynat();
     };
 
-    cekmeYigin.onclick = function () { yiginGoster('Çekme Destesi', C.cekme, true); };
-    atikYigin.onclick = function () { yiginGoster('Atık Destesi', C.atik, false); };
-    tuketilenYigin.onclick = function () { yiginGoster('Tüketilenler', C.tuketilen, false); };
+    cekmeYigin.onclick = function () { yiginGoster(global.T('Çekme Destesi'), C.cekme, true); };
+    atikYigin.onclick = function () { yiginGoster(global.T('Atık Destesi'), C.atik, false); };
+    tuketilenYigin.onclick = function () { yiginGoster(global.T('Tüketilenler'), C.tuketilen, false); };
 
     elAlan.addEventListener('pointerdown', function (e) {
       if (e.target === elAlan) secimiBirak();
@@ -83,8 +83,9 @@
     // Düşman gövdelerini bir kez kur
     for (var i = 0; i < C.dusmanlar.length; i++) dusmanEl.push(dusmanYap(C.dusmanlar[i], i));
 
-    var ad = karsilasma.tur === 'patron' ? C.dusmanlar[0].ad
-           : karsilasma.tur === 'elit' ? 'ELİT SAVAŞ' : null;
+    var ad = karsilasma.tur === 'patron'
+             ? global.DIL.v('dusman', C.dusmanlar[0].id, 'ad', C.dusmanlar[0].ad)
+             : karsilasma.tur === 'elit' ? global.T('ELİT SAVAŞ') : null;
     if (ad) duyuru(ad);
 
     oynat();
@@ -105,7 +106,7 @@
         '<div class="blok-rozet"><span>🛡</span><b>0</b></div>' +
         '<div class="durum-satir"></div>' +
       '</div>';
-    d.querySelector('.varlik-ad').textContent = e.ad;
+    d.querySelector('.varlik-ad').textContent = global.DIL.v('dusman', e.id, 'ad', e.ad);
     d.addEventListener('pointerup', function (ev) {
       ev.stopPropagation();
       dusmanaTikla(idx);
@@ -290,10 +291,10 @@
 
       case 'turBasi':
         global.SES.turBasi();
-        if (o.tur > 1) duyuru('Tur ' + o.tur, true);
+        if (o.tur > 1) duyuru(global.T('Tur') + ' ' + o.tur, true);
         return SURE.turBasi;
 
-      case 'dusmanTuru': global.SES.dusmanTuru(); duyuru('Düşman Sırası', true); return SURE.dusmanTuru;
+      case 'dusmanTuru': global.SES.dusmanTuru(); duyuru(global.T('Düşman Sırası'), true); return SURE.dusmanTuru;
 
       case 'dusmanHamle': {
         var he = varlikEl(o.hedef);
@@ -326,7 +327,7 @@
       case 'iksir': global.SES.iyilesme(); return 120;
       case 'zafer': global.SES.zafer(); return SURE.zafer;
       case 'elDolu':
-        FX.sayi(global.innerWidth / 2, global.innerHeight * 0.72, 'EL DOLU',
+        FX.sayi(global.innerWidth / 2, global.innerHeight * 0.72, global.T('EL DOLU'),
                 { renk: '#b0a396', boy: 17 });
         return 120;
       case 'secim': return 0;
@@ -428,7 +429,8 @@
       if (!eski[k]) d.classList.add('yeni');
       (function (meta, n) {
         Ipucu.bagla(d, function () {
-          return { baslik: meta.ad, metin: meta.metin.replace('{n}', n) };
+          return { baslik: global.DIL.v('durum', k, 'ad', meta.ad),
+                   metin: global.DIL.v('durum', k, 'metin', meta.metin).replace('{n}', n) };
         });
       })(meta, n);
       kap.appendChild(d);
@@ -453,18 +455,19 @@
   }
 
   function niyetIpucu(n) {
-    var ad = {
+    var ad = global.T({
       saldiri: 'Saldıracak', olumcul: 'Ağır saldırı!', saldiri_savunma: 'Saldırıp korunacak',
       saldiri_debuff: 'Saldırıp zayıflatacak', savunma: 'Korunacak',
       buff: 'Güçlenecek', debuff: 'Seni zayıflatacak', bilinmez: 'Ne yapacağı belli değil'
-    }[n.tip] || 'Hamle';
+    }[n.tip] || 'Hamle');
     var m = '';
     if (n.hasar !== undefined) {
-      m = n.kez > 1 ? (n.hasar + ' hasar × ' + n.kez + ' = <b style="color:#ff9d8f">' +
-                       (n.hasar * n.kez) + '</b> toplam')
-                    : (n.hasar + ' hasar');
+      m = n.kez > 1 ? (n.hasar + ' ' + global.T('hasar') + ' × ' + n.kez +
+                       ' = <b style="color:#ff9d8f">' + (n.hasar * n.kez) + '</b> ' +
+                       global.T('toplam'))
+                    : (n.hasar + ' ' + global.T('hasar'));
     }
-    return { baslik: ad, metin: m, alt: n.ipucu || '' };
+    return { baslik: ad, metin: m, alt: global.DIL.ip(n.ipucu || '') };
   }
 
   /* ------------------------------------------------------------------ */
@@ -490,10 +493,10 @@
             if (secili || islemde) return null;
             var def = global.KARTLAR[kk.id];
             if (def.tur !== 'guc' && !def.tuket && !def.eldeKalir) return null;
-            return { baslik: def.ad, metin:
+            return { baslik: global.DIL.v('kart', kk.id, 'ad', def.ad), metin: global.T(
               def.tur === 'guc' ? 'Güç kartı: savaş boyunca etkisini sürdürür.'
               : def.tuket ? 'Tüketilir: bu savaşta bir daha gelmez.'
-              : 'Elde kalır: tur sonunda atılmaz.' };
+              : 'Elde kalır: tur sonunda atılmaz.') };
           });
         })(k);
       }
@@ -700,7 +703,7 @@
   function tiklandi(k) {
     if (!k.oynanabilir) {
       global.SES.tik();
-      FX.sayi(global.innerWidth / 2, global.innerHeight * 0.62, 'Yeterli enerji yok',
+      FX.sayi(global.innerWidth / 2, global.innerHeight * 0.62, global.T('Yeterli enerji yok'),
               { renk: '#e0484a', boy: 18 });
       return;
     }
@@ -806,7 +809,7 @@
     global.SES.tik();
     var kap = U.el('div', 'deste-izgara');
     if (!kartlar.length) {
-      kap = U.el('p', null, 'Burada hiç kart yok.');
+      kap = U.el('p', null, global.T('Burada hiç kart yok.'));
       kap.style.textAlign = 'center';
       kap.style.color = 'var(--kul2)';
     } else {
@@ -817,9 +820,9 @@
     }
     Pencere.ac({
       baslik: baslik,
-      not: gizli ? 'Sıra gizli — kartlar alfabetik listelendi' : null,
+      not: gizli ? global.T('Sıra gizli — kartlar alfabetik listelendi') : null,
       govde: kap, genislik: 'genis',
-      dugmeler: [{ yazi: 'Kapat' }]
+      dugmeler: [{ yazi: global.T('Kapat') }]
     });
   }
 
@@ -840,9 +843,9 @@
       kap.appendChild(saran);
     });
     Pencere.ac({
-      baslik: sec.baslik, govde: kap, kapatilabilir: false, xIle: false,
+      baslik: global.T(sec.baslik), govde: kap, kapatilabilir: false, xIle: false,
       dugmeler: sec.atlanabilir === false ? [] : [{
-        yazi: 'Hiçbiri', ol: function () { C.secimYap(null); oynat(); }
+        yazi: global.T('Hiçbiri'), ol: function () { C.secimYap(null); oynat(); }
       }]
     });
   }

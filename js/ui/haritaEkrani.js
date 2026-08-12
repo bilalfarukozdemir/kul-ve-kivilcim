@@ -16,6 +16,7 @@
     hazine:   { ikon: '📦', ad: 'Hazine' },
     patron:   { ikon: '👑', ad: 'Patron' }
   };
+  function tipAd(t) { return global.T(TIP[t] ? TIP[t].ad : t); }
 
   var PERDE_AD = ['', 'Kül Ovaları', 'Sönmüş Şehir', 'Ateşin Kalbi'];
 
@@ -34,9 +35,10 @@
     var katYuk = 92;
     var yukseklik = katSayisi * katYuk;
 
-    baslikEl.innerHTML = 'Perde ' + run.perde + ' — ' + PERDE_AD[run.perde] +
-      '<small>Kat ' + (run.kat < 0 ? 0 : run.kat + 1) + ' / ' + katSayisi +
-      ' · Tohum ' + run.tohum + '</small>';
+    baslikEl.innerHTML = global.T('Perde') + ' ' + run.perde + ' — ' +
+      global.T(PERDE_AD[run.perde]) +
+      '<small>' + global.T('Kat') + ' ' + (run.kat < 0 ? 0 : run.kat + 1) + ' / ' + katSayisi +
+      ' · ' + global.T('Tohum') + ' ' + run.tohum + '</small>';
 
     U.clear(ic);
     ic.style.height = yukseklik + 'px';
@@ -89,7 +91,7 @@
           el.style.left = px(d) + 'px';
           el.style.top = py(d) + 'px';
           el.textContent = meta.ikon;
-          el.appendChild(U.el('div', 'dgm-etiket', meta.ad));
+          el.appendChild(U.el('div', 'dgm-etiket', tipAd(d.tip)));
 
           var acik = acikSet[d.kat + '_' + d.idx];
           var simdi = suan === d;
@@ -107,7 +109,7 @@
           }
 
           global.Ipucu.bagla(el, function () {
-            return { baslik: meta.ad, metin: ODA_ACIKLAMA[d.tip] || '' };
+            return { baslik: tipAd(d.tip), metin: global.T(ODA_ACIKLAMA[d.tip] || '') };
           });
 
           ic.appendChild(el);

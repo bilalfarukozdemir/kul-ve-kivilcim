@@ -83,8 +83,13 @@
         if (d.sarsinti === undefined) d.sarsinti = true;
         if (d.muzik === undefined) d.muzik = true;
         if (d.muzikSeviye === undefined) d.muzikSeviye = 0.55;
+        if (d.dil === undefined) {
+          // İlk açılışta tarayıcı diline bak; Türkçe değilse İngilizce başlat
+          var t = (navigator.language || 'tr').toLowerCase();
+          d.dil = t.indexOf('tr') === 0 ? 'tr' : 'en';
+        }
         return d;
-      }, { ses: true, hiz: 1, sarsinti: true, muzik: true, muzikSeviye: 0.55 });
+      }, { ses: true, hiz: 1, sarsinti: true, muzik: true, muzikSeviye: 0.55, dil: 'tr' });
     },
 
     ayarYaz: function (o) {

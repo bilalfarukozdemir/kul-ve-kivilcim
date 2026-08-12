@@ -66,7 +66,7 @@
       var alt = U.el('div', 'pnc-alt');
       o.dugmeler.forEach(function (d) {
         if (d.gizli) return;
-        var b = U.el('button', 'dugme' + (d.sinif ? ' ' + d.sinif : ''), d.yazi);
+        var b = U.el('button', 'dugme' + (d.sinif ? ' ' + d.sinif : ''), global.T(d.yazi));
         if (d.pasif) b.disabled = true;
         b.onclick = function () {
           global.SES.dugme();
@@ -157,8 +157,8 @@
       baslik: baslik, genislik: 'dar',
       govde: '<p style="text-align:center;line-height:1.7;color:#cfc4b8">' + metin + '</p>',
       dugmeler: [
-        { yazi: 'Vazgeç' },
-        { yazi: evetYazi || 'Evet', sinif: 'birincil tehlike', ol: ol }
+        { yazi: global.T('Vazgeç') },
+        { yazi: evetYazi || global.T('Evet'), sinif: 'birincil tehlike', ol: ol }
       ]
     });
   }
