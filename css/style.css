@@ -73,6 +73,38 @@ input { font: inherit; }
 }
 .ekran.aktif { display: flex; }
 
+/* --- "yatay çevir" önerisi (yalnız telefon, dikey) --------------------- */
+#yatayOneri {
+  position: fixed; inset: 0; z-index: 150;
+  display: grid; place-items: center; padding: 22px;
+  background: radial-gradient(ellipse at 50% 110%, rgba(58,29,8,.9), rgba(8,6,5,.97) 70%);
+  backdrop-filter: blur(3px);
+  animation: bel .22s ease;
+}
+#yatayOneri[hidden] { display: none; }
+.yo-ic { text-align: center; max-width: 320px; }
+.yo-telefon {
+  width: 74px; height: 122px; margin: 0 auto 22px;
+  border: 3px solid var(--kor2); border-radius: 11px;
+  position: relative;
+  animation: yoDon 2.4s ease-in-out infinite;
+  box-shadow: 0 0 26px rgba(249,115,22,.28);
+}
+.yo-telefon span {
+  position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+  width: 22px; height: 3px; border-radius: 2px; background: var(--kor2); opacity: .7;
+}
+@keyframes yoDon {
+  0%, 30%   { transform: rotate(0deg); }
+  55%, 85%  { transform: rotate(-90deg); }
+  100%      { transform: rotate(0deg); }
+}
+.yo-baslik {
+  font-family: var(--serif); font-size: 22px; color: #f2e4d4; margin-bottom: 8px;
+}
+.yo-alt { font-size: 13.5px; line-height: 1.6; color: var(--kul); margin-bottom: 22px; }
+.yo-dugmeler { display: flex; flex-direction: column; gap: 9px; }
+
 /* --- ekran geçişi örtüsü ---------------------------------------------- */
 #gecisOrtu {
   position: fixed; inset: 0; z-index: 95;

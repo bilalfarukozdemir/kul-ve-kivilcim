@@ -316,6 +316,29 @@
   opacity: 0; pointer-events: none;
 }
 
+/* --- dokunmatik inceleme -------------------------------------------------
+   Parmağın altındaki kart büyüyüp okunur hâle gelir; diğerleri geri çekilir.
+   Farede imleçle üstüne gelmenin karşılığı budur. */
+#elAlan .kart.incelenen {
+  transition: transform .16s cubic-bezier(.2,.9,.3,1.1), box-shadow .18s;
+  box-shadow: 0 22px 48px rgba(0,0,0,.8), 0 0 30px rgba(249,115,22,.25);
+  filter: brightness(1.06);
+}
+#elAlan.incelemeVar .kart:not(.incelenen) { filter: brightness(.62) saturate(.8); }
+
+/* incelenen kartın üstünde "yukarı çek" ipucu */
+#elAlan .kart.incelenen::after {
+  content: '▲';
+  position: absolute; left: 50%; top: -16px; transform: translateX(-50%);
+  font-size: 9px; color: var(--kor2); opacity: .85;
+  animation: cekIpucu 1.3s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes cekIpucu {
+  0%, 100% { transform: translate(-50%, 0); opacity: .4; }
+  50%      { transform: translate(-50%, -5px); opacity: .95; }
+}
+
 /* hedef seçim çizgisi */
 #hedefOk { position: fixed; inset: 0; pointer-events: none; z-index: 70; }
 
@@ -390,8 +413,10 @@
   #altPanel { height: 168px; padding: 0 6px 8px; }
   #solPanel, #sagPanel { display: contents; }
 
+  /* Kontroller duran kartların (z 10–25) ÜSTÜNDE, incelenen (58) ve
+     sürüklenen (62) kartın ALTINDA kalmalı. */
   .deste-yigin {
-    position: absolute; top: -34px; z-index: 6;
+    position: absolute; top: -34px; z-index: 30;
     width: 38px; padding: 2px 0 1px; border-radius: 7px;
   }
   #cekmeYigin     { left: 8px; }
@@ -402,14 +427,14 @@
   .deste-yigin i { font-size: 7px; }
 
   #enerjiKure {
-    position: absolute; left: 8px; bottom: 8px; z-index: 7;
+    position: absolute; left: 8px; bottom: 8px; z-index: 30;
     width: 46px; height: 46px; border-width: 1.5px;
   }
   #enerjiKure b { font-size: 18px; }
   #enerjiKure span { font-size: 10px; }
 
   #turBitirDugme {
-    position: absolute; right: 8px; bottom: 10px; z-index: 7;
+    position: absolute; right: 8px; bottom: 10px; z-index: 30;
     padding: 9px 14px; font-size: 13px; border-radius: 9px;
   }
 

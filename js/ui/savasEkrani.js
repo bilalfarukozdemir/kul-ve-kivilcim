@@ -73,8 +73,9 @@
   function basla(run, karsilasma, bitince) {
     bitisCB = bitince;
     secili = null; seciliIksir = null;
-    elKartlari = {}; dusmanEl = [];
+    elKartlari = {}; dusmanEl = []; incelenen = null;
     U.clear(elAlan); U.clear(dusmanSirasi);
+    elAlan.classList.remove('incelemeVar');
 
     C = new global.Combat(run, karsilasma, run.rng.s('savas'));
     C.basla();
@@ -537,9 +538,13 @@
     var genislik = elAlan.clientWidth;
     var ornek = elKartlari[kartlar[0].uid];
     var kw = ornek ? ornek.offsetWidth || 132 : 132;
-    var aralik = Math.min(kw * 0.84, Math.max(28, (genislik - kw - 20) / Math.max(1, n - 1)));
+    // Dar ekranda enerji küresi ve "Turu Bitir" elin iki ucunda duruyor;
+    // yelpazeyi içeri alarak onların üstüne binmesini engelliyoruz.
+    var kenar = genislik < 560 ? 58 : 0;
+    var kullanilir = genislik - kenar * 2;
+    var aralik = Math.min(kw * 0.84, Math.max(24, (kullanilir - kw) / Math.max(1, n - 1)));
     var toplam = aralik * (n - 1);
-    var basX = (genislik - kw) / 2 - toplam / 2;
+    var basX = kenar + (kullanilir - kw) / 2 - toplam / 2;
     // Dar ekranda yelpazeyi düzleştir: dönen kartların köşeleri taşıyor
     var enBuyukAci = genislik < 520 ? 2.4 : 4.2;
     var aciAdim = Math.min(enBuyukAci, 24 / Math.max(1, n));
@@ -552,10 +557,13 @@
       var y = Math.abs(fark) * Math.min(4.5, 22 / n) * 0.9;
       var aci = fark * aciAdim;
       el._taban = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + aci.toFixed(2) + 'deg)';
-      el.style.zIndex = 10 + i;
+      el._merkezX = x + kw / 2;          // dokunmatik gezinme bunu kullanıyor
       el.style.opacity = '1';
-      if (!el._surukleniyor) el.style.transform = el._taban;
+      if (el._surukleniyor || el.dataset.uid === incelenen) continue;
+      el.style.zIndex = 10 + i;
+      el.style.transform = el._taban;
     }
+    if (incelenen) incelemeCiz();
   }
 
   /**
@@ -615,45 +623,147 @@
   /*  Sürükleme / seçim                                                  */
   /* ------------------------------------------------------------------ */
 
+  /* --------------------------------------------------------------------
+     DOKUNMATİK: farede imleçle kartın üstüne gelmek kartı okunur kılıyor,
+     telefonda böyle bir şey yok — dokunmak kartı doğrudan oynuyordu ve
+     enerji boşa gidiyordu. Yeni davranış:
+
+       basılı tut          → parmağın altındaki kart büyür, okunur olur
+       yatay kaydır        → eldeki kartlar arasında gezinir
+       yukarı çek          → oynama kipi; düşmanlar hedeflenebilir olur
+       bırak (yukarı değil)→ hiçbir şey olmaz, kart incelenmiş kalır
+       ikinci dokunuş      → oynar (hedefli kartta hedef seçimine geçer)
+
+     Fare davranışı aynen korunuyor.
+     -------------------------------------------------------------------- */
+
+  var incelenen = null;       // dokunmatikte büyütülmüş kartın uid'i
+  var OYNAMA_ESIGI = 64;      // bu kadar yukarı çekilince oynama kipine geçer
+
+  function dokunmatikMi(e) { return !!e.pointerType && e.pointerType !== 'mouse'; }
+
+  /** Yerleşim merkezine göre parmağın altındaki kart */
+  function kartAltinda(clientX) {
+    if (!s || !s.el.length) return null;
+    var ar = elAlan.getBoundingClientRect();
+    var x = clientX - ar.left;
+    var enIyi = null, enYakin = Infinity;
+    for (var i = 0; i < s.el.length; i++) {
+      var el = elKartlari[s.el[i].uid];
+      if (!el || el._merkezX === undefined) continue;
+      var d = Math.abs(x - el._merkezX);
+      if (d < enYakin) { enYakin = d; enIyi = s.el[i].uid; }
+    }
+    return enIyi;
+  }
+
+  function incele(uid) {
+    if (incelenen === uid) return;
+    incelenen = uid;
+    elAlan.classList.toggle('incelemeVar', !!uid);
+    if (uid) global.SES.gez();
+    incelemeCiz();
+  }
+
+  function incelemeCiz() {
+    for (var u in elKartlari) {
+      var el = elKartlari[u];
+      if (el._surukleniyor) continue;
+      if (u === incelenen) {
+        var kw = el.offsetWidth, kh = el.offsetHeight;
+        var olcek = Math.min(2.1, Math.max(1.35, 190 / kw));
+        var yariG = (kw * olcek) / 2;
+        var merkez = Math.max(yariG + 4,
+                     Math.min(elAlan.clientWidth - yariG - 4, el._merkezX || 0));
+        var t = parseTaban(el._taban || '');
+        var kaldir = (kh * (olcek - 1)) / 2 + 46;
+        el.classList.add('incelenen');
+        el.style.transformOrigin = '50% 50%';
+        el.style.zIndex = 58;
+        el.style.transform = 'translate(' + (merkez - kw / 2).toFixed(1) + 'px,' +
+                             (t.y - kaldir).toFixed(1) + 'px) scale(' + olcek.toFixed(2) + ')';
+      } else {
+        el.classList.remove('incelenen');
+        el.style.transform = el._taban || '';
+        el.style.zIndex = '';
+      }
+    }
+  }
+
+  function incelemeBirak() {
+    if (!incelenen) return;
+    incelenen = null;
+    elAlan.classList.remove('incelemeVar');
+    incelemeCiz();
+  }
+
   function surukleBagla(el, kart) {
     var basX = 0, basY = 0, aktif = false, tasindi = false, pid = null;
+    var dokunma = false, oynamaKipi = false, ikinciDokunus = false;
+    var suruklenenUid = null;
 
     // Kaldırma yalnızca fare için: dokunmatikte pointerenter parmak
     // değdiğinde tetiklenir ve kart havada asılı kalırdı.
     el.addEventListener('pointerenter', function (e) {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
+      if (dokunmatikMi(e)) return;
       if (islemde || el._surukleniyor) return;
       global.SES.gez();
       el.style.transform = (el._taban || '') + ' translateY(-30px) scale(1.14) rotate(0deg)';
       el.style.zIndex = 55;
     });
-    el.addEventListener('pointerleave', function () {
-      if (el._surukleniyor) return;
+    el.addEventListener('pointerleave', function (e) {
+      if (dokunmatikMi(e) || el._surukleniyor) return;
       el.style.transform = el._taban || '';
       el.style.zIndex = '';
     });
 
     el.addEventListener('pointerdown', function (e) {
       if (islemde || !C) return;
-      var k = elKartiVerisi(kart.uid);
-      if (!k) return;
-      aktif = true; tasindi = false; pid = e.pointerId;
+      if (!elKartiVerisi(kart.uid)) return;
+      aktif = true; tasindi = false; oynamaKipi = false;
+      dokunma = dokunmatikMi(e);
+      pid = e.pointerId;
       basX = e.clientX; basY = e.clientY;
+      suruklenenUid = kart.uid;
       el.setPointerCapture(pid);
       e.preventDefault();
+
+      if (dokunma) {
+        ikinciDokunus = (incelenen === kart.uid);
+        incele(kart.uid);
+      }
     });
 
     el.addEventListener('pointermove', function (e) {
       if (!aktif) return;
       var dx = e.clientX - basX, dy = e.clientY - basY;
-      if (!tasindi && Math.hypot(dx, dy) < 9) return;
+
+      if (dokunma && !oynamaKipi) {
+        // Yukarı çekildi mi? Oynama kipine geç.
+        if (dy < -OYNAMA_ESIGI) {
+          oynamaKipi = true;
+          incelemeBirak();
+          basX = e.clientX; basY = e.clientY;   // sürüklemeyi buradan başlat
+        } else {
+          // Yatay gezinme: parmağın altındaki kart incelenir
+          var u = kartAltinda(e.clientX);
+          if (u && u !== incelenen) { suruklenenUid = u; ikinciDokunus = false; incele(u); }
+          return;
+        }
+      }
+
+      if (!dokunma && !tasindi && Math.hypot(dx, dy) < 9) return;
       tasindi = true;
-      el._surukleniyor = true;
-      el.classList.add('suruklenen');
-      var t = el._taban || '';
-      el.style.transform = t + ' translate(' + dx + 'px,' + dy + 'px) rotate(' + (-t.length ? 0 : 0) + 'deg) scale(1.06)';
-      el.style.transform = 'translate(' + (parseTaban(t).x + dx) + 'px,' +
-                                          (parseTaban(t).y + dy) + 'px) scale(1.06)';
+
+      var se = elKartlari[suruklenenUid] || el;
+      se._surukleniyor = true;
+      se.classList.add('suruklenen');
+      se.classList.remove('incelenen');
+      se.style.transformOrigin = '50% 50%';
+      var t = parseTaban(se._taban || '');
+      var ddx = e.clientX - basX, ddy = e.clientY - basY;
+      se.style.transform = 'translate(' + (t.x + ddx) + 'px,' + (t.y + ddy) + 'px) scale(1.06)';
+      se.style.zIndex = 62;
       hedefVurgula(e.clientX, e.clientY);
     });
 
@@ -661,19 +771,40 @@
       if (!aktif) return;
       aktif = false;
       if (pid !== null) { try { el.releasePointerCapture(pid); } catch (x) {} pid = null; }
-      el._surukleniyor = false;
-      el.classList.remove('suruklenen');
       hedefVurgusuTemizle();
 
-      var k = elKartiVerisi(kart.uid);
-      if (!k) { el.style.transform = el._taban || ''; return; }
+      var se = elKartlari[suruklenenUid] || el;
+      se._surukleniyor = false;
+      se.classList.remove('suruklenen');
 
-      if (!tasindi) {
-        tiklandi(k);
+      var k = elKartiVerisi(suruklenenUid);
+      if (!k) { se.style.transform = se._taban || ''; incelemeBirak(); return; }
+
+      // --- dokunmatik ---
+      if (dokunma) {
+        if (!oynamaKipi) {
+          // Parmak yukarı çekilmedi: kart oynanmaz. İkinci dokunuşsa oynanır.
+          if (ikinciDokunus && !tasindi) { incelemeBirak(); tiklandi(k); }
+          else incelemeCiz();
+          return;
+        }
+        // Oynama kipi: hedefe bırakıldıysa oyna
+        var def2 = global.KARTLAR[k.id];
+        if (def2.hedef === 'dusman') {
+          var i2 = noktadakiDusman(e.clientX, e.clientY);
+          if (i2 >= 0) { incelemeBirak(); oynaKart(k, i2); return; }
+        } else if (e.clientY < document.getElementById('altPanel').getBoundingClientRect().top) {
+          incelemeBirak(); oynaKart(k, 0); return;
+        }
+        incelemeBirak();
+        se.style.transform = se._taban || '';
+        se.style.zIndex = '';
         return;
       }
-      // Bırakma noktası
-      var def = global.KARTLAR[kart.id];
+
+      // --- fare ---
+      if (!tasindi) { tiklandi(k); return; }
+      var def = global.KARTLAR[k.id];
       var altUst = document.getElementById('altPanel').getBoundingClientRect().top;
       if (def.hedef === 'dusman') {
         var idx = noktadakiDusman(e.clientX, e.clientY);
@@ -681,8 +812,8 @@
       } else if (e.clientY < altUst) {
         oynaKart(k, 0); return;
       }
-      el.style.transform = el._taban || '';
-      el.style.zIndex = '';
+      se.style.transform = se._taban || '';
+      se.style.zIndex = '';
     }
 
     el.addEventListener('pointerup', bitir);
@@ -743,6 +874,7 @@
   }
 
   function secimiBirak() {
+    incelemeBirak();
     if (!secili && seciliIksir === null) return;
     secili = null; seciliIksir = null;
     if (s) elCiz(s.el);
@@ -877,6 +1009,9 @@
     kur: kur, basla: basla, hizAyar: hizAyar,
     iksirTikla: iksirTikla, kisayolOyna: kisayolOyna,
     hizCarpani: function () { return hiz; },
+    // otomatik test için: dokunmatik gezinme mantığını dışarıdan sınamak
+    hataAyikla: { kartAltinda: function (x) { return kartAltinda(x); },
+                  incelenen: function () { return incelenen; } },
     islemdeMi: function () { return islemde; },
     aktifMi: function () { return !!C; }
   };

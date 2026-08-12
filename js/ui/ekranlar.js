@@ -879,6 +879,23 @@
         a.sarsinti = v; global.FX.sarsintiAyar(v); global.Kayit.ayarYaz(a);
       });
 
+    // Tam ekran yalnızca destekleyen cihazlarda görünsün
+    if (global.Cihaz && global.Cihaz.tamEkranDestekli()) {
+      var fs = U.el('div', 'ayar-satir');
+      fs.appendChild(U.el('span', null, global.T('Tam ekran')));
+      var fsg = U.el('div', 'secim-grup');
+      var fsb = U.el('button', '', global.T(global.Cihaz.tamEkranMi() ? 'Çık' : 'Geç'));
+      fsb.onclick = function () {
+        global.SES.tik();
+        global.Cihaz.tamEkranDegistir().then(function () {
+          fsb.textContent = global.T(global.Cihaz.tamEkranMi() ? 'Çık' : 'Geç');
+        });
+      };
+      fsg.appendChild(fsb);
+      fs.appendChild(fsg);
+      kap.appendChild(fs);
+    }
+
     global.Pencere.ac({
       baslik: global.T('Ayarlar'), genislik: 'dar', govde: kap,
       dugmeler: [{ yazi: global.T('Kapat') }]

@@ -282,6 +282,11 @@
       'Çadırın altını kaz': 'Dig beneath the tent',
       'Çantanın dibinde iki şişe.': 'Two flasks at the bottom of the pack.',
       'koşul sağlanmıyor': 'requirement not met',
+      'Telefonu yatay çevir': 'Turn your phone sideways',
+      'Oyun yatayda çok daha rahat oynanıyor: kartlar birbirini örtmüyor.':
+        'The game plays much better in landscape — the cards stop overlapping.',
+      'Tam ekran': 'Fullscreen', 'Böyle devam et': 'Keep it this way',
+      'Geç': 'Enter', 'Çık': 'Exit',
 
       /* --- yardım ekranı (tek parça) --- */
       '__yardim__':

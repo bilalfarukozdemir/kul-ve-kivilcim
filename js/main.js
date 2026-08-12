@@ -15,6 +15,7 @@
 
   function baslat() {
     global.Arkaplan.kur();
+    global.Cihaz.kur();
     global.FX.kur();
     global.Pencere.kur();
     global.SavasEkrani.kur();
