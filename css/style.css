@@ -73,6 +73,23 @@ input { font: inherit; }
 }
 .ekran.aktif { display: flex; }
 
+/* --- ekran geçişi örtüsü ---------------------------------------------- */
+#gecisOrtu {
+  position: fixed; inset: 0; z-index: 95;
+  pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(249,115,22,.30), transparent 58%),
+    radial-gradient(ellipse at 50% 45%, rgba(20,14,10,.55), rgba(8,6,5,.96) 72%);
+}
+#gecisOrtu.kapan {
+  opacity: 1;
+  transition: opacity .26s cubic-bezier(.4,0,.9,.5);
+}
+#gecisOrtu.acil {
+  opacity: 0;
+  transition: opacity .34s cubic-bezier(.1,.5,.3,1);
+}
+
 .sarsilir { animation: sarsil .38s cubic-bezier(.36,.07,.19,.97); }
 @keyframes sarsil {
   10%, 90% { transform: translate(-2px, 1px); }
@@ -547,4 +564,47 @@ input { font: inherit; }
   :root { --ust: 44px; }
   .uc-yer { display: none; }
   #haritaIc { width: 96vw; }
+}
+
+/* --- telefon: menü, harita ve pencereler ------------------------------ */
+@media (max-width: 560px) {
+  :root { --ust: 46px; }
+  #ustCubuk { padding: 0 8px; gap: 8px; }
+  .uc-sol, .uc-sag { gap: 6px; }
+  .uc-can, .uc-altin { font-size: 14px; padding: 4px 9px; gap: 5px; }
+  .uc-orta { gap: 2px; }
+  .yadigar-rozet { width: 27px; height: 27px; font-size: 14px; }
+  .iksir-yuva { width: 30px; height: 30px; font-size: 15px; border-radius: 7px; }
+  .iksir-yuva.bos::before { background-size: 14px 17px; }
+  #ustCubuk .mini { width: 30px; height: 30px; font-size: 14px; }
+
+  .oyun-adi { font-size: 40px; }
+  .alt-baslik { font-size: 12.5px; margin-bottom: 20px; }
+  .ana-dugme { width: 88vw; padding: 15px 16px; font-size: 16px; }
+  .zorluk-dugme { padding: 9px 12px; }
+  .menu-ist { font-size: 11px; gap: 12px; }
+
+  #haritaBaslik { font-size: 16px; padding: 8px 10px 4px; }
+  #haritaIc { width: 100vw; }
+  .harita-dugum { width: 42px; height: 42px; margin: -21px 0 0 -21px; font-size: 18px; }
+  .harita-dugum.patron { width: 58px; height: 58px; margin: -29px 0 0 -29px; font-size: 26px; }
+  .harita-dugum .dgm-etiket { font-size: 8px; bottom: -14px; }
+
+  #pencere { padding: 8px; }
+  .pnc, .pnc.dar, .pnc.genis { width: 100%; max-height: 94vh; border-radius: 12px; }
+  .pnc-bas { padding: 12px 14px 10px; }
+  .pnc-bas h2 { font-size: 18px; }
+  .pnc-govde { padding: 14px 12px; }
+  .pnc-alt { padding: 10px 12px 12px; }
+  .dugme { padding: 11px 16px; font-size: 14px; }   /* dokunma hedefi büyüsün */
+  .secenek { padding: 13px 14px; }
+  .olay-metin { font-size: 14px; }
+  .olay-art { font-size: 44px; }
+  .deste-izgara { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+  .son-baslik { font-size: 26px; }
+  .son-kutu { min-width: 88px; padding: 9px 11px; }
+  .son-kutu b { font-size: 17px; }
+  .dukkan-raf { gap: 9px; }
+  .satilik-sey { width: 54px; height: 54px; font-size: 23px; }
+  #ipucu { max-width: 78vw; font-size: 12px; }
 }

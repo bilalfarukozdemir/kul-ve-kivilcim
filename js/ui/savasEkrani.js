@@ -125,7 +125,7 @@
 
   var SURE = {
     hasar: 130, blok: 80, durum: 70, akkor: 90, iyilesme: 130,
-    olum: 780, oyna: 70, cek: 45, turBasi: 300, dusmanTuru: 260,
+    olum: 780, oyna: 190, cek: 45, turBasi: 300, dusmanTuru: 260,
     dusmanHamle: 170, karistir: 120, tuket: 110, dirilis: 500,
     enerji: 60, yadigar: 160, zafer: 260, snap: 0, at: 20
   };
@@ -245,6 +245,10 @@
         FX.olum(om.x, om.y);
         global.SES.olum();
         FX.sarsinti(6);
+        // Öldürücü vuruşta sahne bir an yaklaşır — patronlarda daha belirgin
+        var buyuk = C && C.karsilasma &&
+                    (C.karsilasma.tur === 'patron' || C.karsilasma.tur === 'elit');
+        FX.yakinlas(buyuk ? 0.038 : 0.022, buyuk ? 620 : 460);
         if (oe) {
           oe.classList.add('olurken');
           if (oart && global.Yanma) {
@@ -276,7 +280,7 @@
       case 'oyna':
         global.SES.kartOyna();
         yanacaklar[o.uid] = true;
-        kartUcur(o.uid);
+        kartUcur(o.uid, o.tur, o.hedef);
         return SURE.oyna;
       case 'cek':    global.SES.kartCek(); return SURE.cek;
       case 'at':     return SURE.at;
@@ -294,8 +298,18 @@
       case 'dusmanHamle': {
         var he = varlikEl(o.hedef);
         if (he) {
-          he.style.transform = 'translateY(-8px)';
-          setTimeout(function () { he.style.transform = ''; }, 260);
+          // Niyet hâlâ son anlık görüntüde duruyor; saldırıysa hamle yapsın,
+          // değilse yalnızca bir an yükselsin.
+          var hi = parseInt(String(o.hedef).slice(1), 10);
+          var hn = s && s.dusmanlar[hi] && s.dusmanlar[hi].niyet;
+          var saldiriMi = hn && /saldiri|olumcul/.test(hn.tip);
+          var sinif = saldiriMi ? 'hamleSaldiri' : 'hamleHazirlik';
+          he.classList.remove('hamleSaldiri', 'hamleHazirlik');
+          void he.offsetWidth;
+          he.classList.add(sinif);
+          (function (v, c) {
+            setTimeout(function () { v.classList.remove(c); }, 440);
+          })(he, sinif);
         }
         return SURE.dusmanHamle;
       }
@@ -523,7 +537,9 @@
     var aralik = Math.min(kw * 0.84, Math.max(28, (genislik - kw - 20) / Math.max(1, n - 1)));
     var toplam = aralik * (n - 1);
     var basX = (genislik - kw) / 2 - toplam / 2;
-    var aciAdim = Math.min(4.2, 24 / Math.max(1, n));
+    // Dar ekranda yelpazeyi düzleştir: dönen kartların köşeleri taşıyor
+    var enBuyukAci = genislik < 520 ? 2.4 : 4.2;
+    var aciAdim = Math.min(enBuyukAci, 24 / Math.max(1, n));
 
     for (var i = 0; i < n; i++) {
       var el = elKartlari[kartlar[i].uid];
@@ -539,16 +555,57 @@
     }
   }
 
-  /** Oynanan kart ele ortalanıp yükselir; yanma orada gerçekleşir. */
-  function kartUcur(uid) {
+  /**
+   * Oynanan kart türüne göre farklı yol izler ve yolun sonunda yanar:
+   *   saldırı → hedef düşmanın üstüne uçar (alan saldırısı sıranın ortasına)
+   *   güç     → oyuncunun içine çekilir
+   *   beceri  → oyuncunun üstünde durur
+   */
+  function kartUcur(uid, tur, hedefRef) {
     var el = elKartlari[uid];
     if (!el) return;
-    var t = parseTaban(el._taban || '');
-    var merkezX = (elAlan.clientWidth - el.offsetWidth) / 2;
-    el.style.transition = 'transform .22s cubic-bezier(.2,.9,.3,1.15)';
+    var kw = el.offsetWidth, kh = el.offsetHeight;
+    var ar = elAlan.getBoundingClientRect();
+    var H = elAlan.clientHeight;
+    var hedefEl = hedefRef ? varlikEl(hedefRef) : null;
+
+    var m, olcek, donme = 0, sure = 300;
+    if (tur === 'saldiri') {
+      m = hedefEl ? FX.merkez(hedefEl.querySelector('.varlik-art'))
+                  : FX.merkez(dusmanSirasi);
+      olcek = 0.5;
+      donme = (uid.charCodeAt(uid.length - 1) % 2 ? 1 : -1) * (9 + (uid.length % 7));
+      sure = 260;
+      oyuncuHamle();
+    } else if (tur === 'guc') {
+      m = FX.merkez(document.getElementById('oyuncuArt'));
+      olcek = 0.28; sure = 340;
+    } else {
+      m = FX.merkez(document.getElementById('oyuncuArt'));
+      m = { x: m.x, y: m.y - 34 };
+      olcek = 0.62;
+    }
+
+    // elAlan koordinatına çevir. Kart `bottom:18px; left:0` ile duruyor,
+    // yani dönüşümsüz sol-üst köşesi (0, H − 18 − kh) noktasında.
+    var tx = (m.x - ar.left) - kw / 2;
+    var ty = (m.y - ar.top) - kh / 2 - (H - 18 - kh);
+
+    // Yelpazede eksen 50% 130% (kartların alttan açılması için). Uçarken
+    // merkeze alınmazsa ölçek ve dönüş kartı hesaplanan noktadan kaydırır.
+    el.style.transformOrigin = '50% 50%';
+    el.style.transition = 'transform ' + sure + 'ms cubic-bezier(.35,.85,.4,1)';
     el.style.zIndex = 70;
-    el.style.transform = 'translate(' + merkezX.toFixed(1) + 'px,' +
-                         (t.y - 84).toFixed(1) + 'px) scale(1.07)';
+    el.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) ' +
+                         'scale(' + olcek + ') rotate(' + donme + 'deg)';
+  }
+
+  /** Oyuncu saldırırken öne hamle yapar */
+  function oyuncuHamle() {
+    oyuncuGorsel.classList.remove('hamle');
+    void oyuncuGorsel.offsetWidth;
+    oyuncuGorsel.classList.add('hamle');
+    setTimeout(function () { oyuncuGorsel.classList.remove('hamle'); }, 360);
   }
 
   /* ------------------------------------------------------------------ */
@@ -558,7 +615,10 @@
   function surukleBagla(el, kart) {
     var basX = 0, basY = 0, aktif = false, tasindi = false, pid = null;
 
-    el.addEventListener('pointerenter', function () {
+    // Kaldırma yalnızca fare için: dokunmatikte pointerenter parmak
+    // değdiğinde tetiklenir ve kart havada asılı kalırdı.
+    el.addEventListener('pointerenter', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
       if (islemde || el._surukleniyor) return;
       global.SES.gez();
       el.style.transform = (el._taban || '') + ' translateY(-30px) scale(1.14) rotate(0deg)';
@@ -813,6 +873,7 @@
   global.SavasEkrani = {
     kur: kur, basla: basla, hizAyar: hizAyar,
     iksirTikla: iksirTikla, kisayolOyna: kisayolOyna,
+    hizCarpani: function () { return hiz; },
     islemdeMi: function () { return islemde; },
     aktifMi: function () { return !!C; }
   };

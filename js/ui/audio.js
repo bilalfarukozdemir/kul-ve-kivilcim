@@ -303,6 +303,15 @@
     },
     haritaGir: function () {
       ton({ f: 240, f2: 420, sure: 0.35, tip: 'sine', ses: 0.1 });
+    },
+
+    /** Ekran geçişi: küle dönüp yeniden toplanma hışırtısı */
+    gecis: function () {
+      gurultu({ f: 320, f2: 2400, sure: 0.30, ses: 0.10, q: 0.5,
+                filtre: 'bandpass', islak: 1 });
+      gurultu({ f: 2600, f2: 500, sure: 0.42, ses: 0.07, q: 0.6,
+                filtre: 'bandpass', gecikme: 0.22, islak: 1 });
+      ton({ f: 150, f2: 70, sure: 0.4, tip: 'sine', ses: 0.09, islak: .4 });
     }
   };
 

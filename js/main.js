@@ -77,15 +77,19 @@
   /* ------------------------------------------------------------------ */
 
   function menuyeDon() {
-    run = null;
-    global.aktifSavas = null;
-    global.aktifKosu = null;
-    global.Pencere.hepsiniKapat();
-    global.Arkaplan.perdeAyarla(1);
-    global.Arkaplan.akkorIsisi(0);
-    global.Muzik.durum('menu');
-    ekranGoster('menu');
-    menuCiz();
+    var uygula = function () {
+      run = null;
+      global.aktifSavas = null;
+      global.aktifKosu = null;
+      global.Pencere.hepsiniKapat();
+      global.Arkaplan.perdeAyarla(1);
+      global.Arkaplan.akkorIsisi(0);
+      global.Muzik.durum('menu');
+      ekranGoster('menu');
+      menuCiz();
+    };
+    if (document.querySelector('#ekran-menu.aktif')) uygula();
+    else global.Gecis.gecis(uygula);
   }
 
   function menuCiz() {
@@ -178,16 +182,21 @@
   }
 
   function haritayaGit() {
-    odaMesgul = false;
-    global.aktifKosu = run;          // hata ayıklama / otomatik test kancası
-    global.Ekranlar.kosuAyarla(run);
-    global.Arkaplan.perdeAyarla(run.perde);
-    global.Arkaplan.akkorIsisi(0);
-    global.Muzik.durum('harita');
-    ekranGoster('harita');
-    global.Ekranlar.ustTazele();
-    global.HaritaEkrani.ciz(run, dugumSecildi);
-    kaydet(false);
+    var uygula = function () {
+      odaMesgul = false;
+      global.aktifKosu = run;        // hata ayıklama / otomatik test kancası
+      global.Ekranlar.kosuAyarla(run);
+      global.Arkaplan.perdeAyarla(run.perde);
+      global.Arkaplan.akkorIsisi(0);
+      global.Muzik.durum('harita');
+      ekranGoster('harita');
+      global.Ekranlar.ustTazele();
+      global.HaritaEkrani.ciz(run, dugumSecildi);
+      kaydet(false);
+    };
+    // Zaten haritadaysak geçiş yapma (ödül sonrası aynı ekrana dönüş)
+    if (document.querySelector('#ekran-harita.aktif')) uygula();
+    else global.Gecis.gecis(uygula);
   }
 
   function dugumSecildi(d) {
@@ -256,12 +265,16 @@
   /* ------------------------------------------------------------------ */
 
   function savasBaslat(karsilasma) {
-    ekranGoster('savas');
-    global.Arkaplan.perdeAyarla(run.perde);
-    global.Muzik.durum(karsilasma.tur === 'patron' ? 'patron'
-                     : karsilasma.tur === 'elit' ? 'elit' : 'savas');
-    global.Ekranlar.ustTazele();
-    global.SavasEkrani.basla(run, karsilasma, savasBitti);
+    global.Gecis.gecis(function () {
+      ekranGoster('savas');
+      global.Arkaplan.perdeAyarla(run.perde);
+      global.Muzik.durum(karsilasma.tur === 'patron' ? 'patron'
+                       : karsilasma.tur === 'elit' ? 'elit' : 'savas');
+      global.Ekranlar.ustTazele();
+    }, function () {
+      // Savaş, geçiş bitince başlasın: giriş duyurusu külün altında kalmasın
+      global.SavasEkrani.basla(run, karsilasma, savasBitti);
+    });
   }
 
   function savasBitti(sonuc, C) {

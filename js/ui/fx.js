@@ -10,6 +10,8 @@
   var parcaciklar = [];
   var W = 0, H = 0, dpr = 1;
   var sarsintiGuc = 0, sarsintiAyar = true;
+  var zoom = 0, hedefZoom = 0;      // öldürücü vuruşta sahneye hafif yaklaşma
+  var zoomSaat = null;
   var calisiyor = false;
 
   function kur() {
@@ -134,14 +136,19 @@
     }
     cx.globalAlpha = 1;
 
-    // Sarsıntı
-    if (sarsintiGuc > 0.15) {
-      sarsintiGuc *= 0.86;
+    // Sarsıntı + yakınlaşma tek bir dönüşümde birleşir; ayrı ayrı yazılsalardı
+    // biri diğerini ezerdi.
+    if (sarsintiGuc > 0.15) sarsintiGuc *= 0.86; else sarsintiGuc = 0;
+    zoom += (hedefZoom - zoom) * 0.12;
+    if (Math.abs(zoom - hedefZoom) < 0.0004) zoom = hedefZoom;
+
+    if (sarsintiGuc > 0 || zoom > 0.0005) {
       var m = sarsintiGuc;
-      sahne.style.transform = 'translate(' + (Math.random() * 2 - 1) * m + 'px,' +
-                                             (Math.random() * 2 - 1) * m + 'px)';
-    } else if (sarsintiGuc !== 0) {
-      sarsintiGuc = 0;
+      var dx = m ? (Math.random() * 2 - 1) * m : 0;
+      var dy = m ? (Math.random() * 2 - 1) * m : 0;
+      sahne.style.transform = 'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px)' +
+                              ' scale(' + (1 + zoom).toFixed(4) + ')';
+    } else if (sahne.style.transform) {
       sahne.style.transform = '';
     }
   }
@@ -153,6 +160,14 @@
   function sarsinti(guc) {
     if (!sarsintiAyar) return;
     sarsintiGuc = Math.max(sarsintiGuc, Math.min(16, guc));
+  }
+
+  /** Sahneye kısa süreli yaklaş — öldürücü vuruş / patron evresi */
+  function yakinlas(guc, sure) {
+    if (!sarsintiAyar) return;              // hareket duyarlılığı ayarına saygı
+    hedefZoom = Math.max(hedefZoom, guc || 0.022);
+    if (zoomSaat) clearTimeout(zoomSaat);
+    zoomSaat = setTimeout(function () { hedefZoom = 0; zoomSaat = null; }, sure || 420);
   }
 
   /** Uçuşan sayı / metin */
@@ -181,8 +196,8 @@
     kur: kur,
     kivilcim: kivilcim, kor: kor, halka: halka, kalkan: kalkan,
     iyilesme: iyilesme, olum: olum, patlama: patlama,
-    sarsinti: sarsinti, sayi: sayi, merkez: merkez,
-    sarsintiAyar: function (v) { sarsintiAyar = !!v; },
+    sarsinti: sarsinti, yakinlas: yakinlas, sayi: sayi, merkez: merkez,
+    sarsintiAyar: function (v) { sarsintiAyar = !!v; if (!v) { hedefZoom = 0; } },
     temizle: function () { parcaciklar.length = 0; }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
