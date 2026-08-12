@@ -33,7 +33,7 @@
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
 
-  --ust: 46px;
+  --ust: 60px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -196,37 +196,46 @@ input { font: inherit; }
 #ustCubuk {
   position: fixed; top: 0; left: 0; right: 0; height: var(--ust);
   display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; padding: 0 10px; z-index: 60;
-  background: linear-gradient(180deg, rgba(12,10,9,.97), rgba(12,10,9,.78));
+  gap: 14px; padding: 0 14px; z-index: 60;
+  background: linear-gradient(180deg, rgba(12,10,9,.97), rgba(12,10,9,.80));
   border-bottom: 1px solid var(--cizgi);
+  box-shadow: 0 3px 14px rgba(0,0,0,.45);
   backdrop-filter: blur(6px);
 }
 #ustCubuk[hidden] { display: none; }
-.uc-sol, .uc-sag { display: flex; align-items: center; gap: 10px; }
-.uc-orta { display: flex; align-items: center; gap: 3px; flex: 1; justify-content: center;
+.uc-sol, .uc-sag { display: flex; align-items: center; gap: 12px; }
+.uc-orta { display: flex; align-items: center; gap: 5px; flex: 1; justify-content: center;
            overflow: hidden; flex-wrap: wrap; max-height: var(--ust); }
 
 .uc-can, .uc-altin {
-  display: flex; align-items: baseline; gap: 5px; font-size: 14px;
-  padding: 3px 9px; border-radius: 20px; background: rgba(0,0,0,.35);
+  display: flex; align-items: baseline; gap: 7px; font-size: 18px;
+  padding: 6px 14px; border-radius: 22px; background: rgba(0,0,0,.42);
   border: 1px solid var(--cizgi);
 }
-.uc-can .ikon { color: var(--kan); font-size: 12px; }
-.uc-altin .ikon { font-size: 11px; }
-.uc-can b { font-variant-numeric: tabular-nums; }
-.uc-can i { font-style: normal; color: var(--kul2); font-size: 11.5px; }
+.uc-can .ikon { color: var(--kan); font-size: 15px; }
+.uc-altin .ikon { font-size: 14px; }
+.uc-can b, .uc-altin b { font-variant-numeric: tabular-nums; font-weight: 700; }
+.uc-can i { font-style: normal; color: var(--kul2); font-size: 13.5px; }
 .uc-can.dusuk b { color: var(--kan); }
-.uc-altin b { color: var(--altin); font-variant-numeric: tabular-nums; }
-.uc-yer { font-size: 11.5px; color: var(--kul2); letter-spacing: .04em; }
+.uc-can.dusuk { border-color: rgba(224,72,74,.45); box-shadow: 0 0 14px rgba(224,72,74,.2); }
+.uc-altin b { color: var(--altin); }
+.uc-yer { font-size: 13px; color: var(--kul2); letter-spacing: .04em; }
+
+/* --- bölüm etiketleri: neyin ne olduğu bir bakışta anlaşılsın --------- */
+.uc-etiket {
+  font-size: 9px; letter-spacing: .16em; text-transform: uppercase;
+  color: #6d6259; white-space: nowrap; align-self: center;
+}
 
 .yadigar-rozet {
-  width: 27px; height: 27px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 14px;
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 18px;
   background: radial-gradient(circle at 35% 25%, var(--panel3), var(--panel));
   border: 1px solid var(--cizgi); cursor: help;
-  transition: transform .15s;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 2px 6px rgba(0,0,0,.5);
+  transition: transform .15s, border-color .15s;
 }
-.yadigar-rozet:hover { transform: translateY(-2px) scale(1.12); border-color: var(--altin); }
+.yadigar-rozet:hover { transform: translateY(-3px) scale(1.12); border-color: var(--altin); }
 .yadigar-rozet.parla { animation: yadigarParla .6s ease; }
 @keyframes yadigarParla {
   0% { box-shadow: 0 0 0 0 rgba(251,191,36,.85); transform: scale(1); }
@@ -234,15 +243,45 @@ input { font: inherit; }
   100% { box-shadow: 0 0 0 16px rgba(251,191,36,0); transform: scale(1); }
 }
 
-#ucIksirler { display: flex; gap: 4px; }
+/* --- iksirler: dolu da boş da kendini belli etsin --------------------- */
+#ucIksirler { display: flex; gap: 6px; align-items: center; }
 .iksir-yuva {
-  width: 27px; height: 27px; border-radius: 7px;
-  display: grid; place-items: center; font-size: 14px;
-  background: rgba(0,0,0,.3); border: 1px dashed var(--cizgi);
-  transition: all .15s;
+  position: relative;
+  width: 38px; height: 38px; border-radius: 9px;
+  display: grid; place-items: center; font-size: 19px;
+  background: rgba(0,0,0,.34);
+  border: 1px dashed #4a3d33;
+  transition: transform .15s, border-color .15s, background .15s, box-shadow .15s;
 }
-.iksir-yuva.dolu { border-style: solid; border-color: var(--kul2); background: var(--panel2); cursor: pointer; }
-.iksir-yuva.dolu:hover { border-color: var(--kor); transform: translateY(-2px); }
+/* boş yuvada soluk bir şişe hatırlatması */
+.iksir-yuva.bos::before {
+  content: ''; position: absolute; inset: 0;
+  background: no-repeat center/17px 21px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26' fill='none' stroke='%236d6259' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M8 2h4v6l4.5 9a4 4 0 0 1-3.6 5.8H7.1A4 4 0 0 1 3.5 17L8 8z'/%3E%3Cpath d='M7 2h6'/%3E%3C/svg%3E");
+  opacity: .55;
+}
+.iksir-yuva.dolu {
+  border-style: solid; border-color: #6b5847; cursor: pointer;
+  background: radial-gradient(circle at 38% 28%, var(--panel3), var(--panel));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 7px rgba(0,0,0,.5);
+}
+.iksir-yuva.dolu:hover {
+  border-color: var(--kor); transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 0 16px rgba(249,115,22,.32);
+}
+/* yeni gelen iksir kendini duyursun */
+.iksir-yuva.yeni { animation: iksirGeldi 1.5s ease 2; }
+@keyframes iksirGeldi {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(249,115,22,0); }
+  40%      { box-shadow: 0 0 0 6px rgba(249,115,22,.30); }
+}
+/* savaşta kullanılabilir olduğunu belli et */
+.iksir-yuva.dolu.kullanilabilir { border-color: rgba(249,115,22,.55); }
+
+/* üst çubuk düğmeleri */
+#ustCubuk .mini {
+  width: 38px; height: 38px; border-radius: 9px; font-size: 17px;
+}
 
 /* ============================== HARİTA =============================== */
 
@@ -480,8 +519,32 @@ input { font: inherit; }
 ::-webkit-scrollbar-thumb:hover { background: var(--kul2); }
 
 /* --- küçük ekran --- */
+/* Geniş masaüstü: üst çubuk ekranla birlikte büyüsün */
+@media (min-width: 1500px) {
+  :root { --ust: 70px; }
+  #ustCubuk { padding: 0 20px; gap: 18px; }
+  .uc-can, .uc-altin { font-size: 21px; padding: 8px 17px; gap: 8px; }
+  .uc-can .ikon { font-size: 17px; }
+  .uc-altin .ikon { font-size: 16px; }
+  .uc-can i { font-size: 15px; }
+  .uc-yer { font-size: 14.5px; }
+  .yadigar-rozet { width: 43px; height: 43px; font-size: 22px; }
+  .iksir-yuva { width: 46px; height: 46px; font-size: 24px; border-radius: 11px; }
+  .iksir-yuva.bos::before { background-size: 21px 26px; }
+  #ustCubuk .mini { width: 44px; height: 44px; font-size: 21px; border-radius: 11px; }
+  .uc-etiket { font-size: 10.5px; }
+}
+
+@media (max-width: 900px) {
+  :root { --ust: 50px; }
+  .uc-can, .uc-altin { font-size: 15px; padding: 4px 10px; }
+  .yadigar-rozet { width: 30px; height: 30px; font-size: 15px; }
+  .iksir-yuva { width: 32px; height: 32px; font-size: 16px; }
+  #ustCubuk .mini { width: 32px; height: 32px; font-size: 15px; }
+  .uc-etiket { display: none; }
+}
 @media (max-width: 700px) {
-  :root { --ust: 42px; }
+  :root { --ust: 44px; }
   .uc-yer { display: none; }
   #haritaIc { width: 96vw; }
 }

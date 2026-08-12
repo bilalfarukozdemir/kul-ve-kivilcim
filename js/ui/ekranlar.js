@@ -6,6 +6,8 @@
 
   var U = global.U;
   var run = null;
+  // Yeni gelen iksiri vurgulamak için bir önceki durumu tutuyoruz
+  var oncekiIksirler = [];
 
   function kosuAyarla(r) { run = r; }
 
@@ -46,19 +48,23 @@
       yk.appendChild(el);
     });
 
-    // İksirler
+    // İksirler — boş yuva da kendini anlatsın, yeni gelen kendini duyursun
     var ik = document.getElementById('ucIksirler');
+    var savasta = global.SavasEkrani.aktifMi();
     U.clear(ik);
     run.iksirler.forEach(function (slot, i) {
       var el = U.el('div', 'iksir-yuva');
       if (slot) {
         var def = global.IKSIRLER[slot.id];
         el.classList.add('dolu');
+        if (savasta) el.classList.add('kullanilabilir');
         el.textContent = def.ikon;
+        if (oncekiIksirler[i] !== slot.id) el.classList.add('yeni');
         global.Ipucu.bagla(el, function () {
           return { baslik: def.ad, metin: def.metin,
-                   alt: global.SavasEkrani.aktifMi() ? 'Kullanmak için tıkla'
-                                                     : 'Sadece savaşta kullanılır' };
+                   alt: global.SavasEkrani.aktifMi()
+                        ? 'Kullanmak için tıkla — bedelsiz, sıra harcamaz'
+                        : 'Yalnızca savaşta kullanılır' };
         });
         el.onclick = function () {
           if (global.SavasEkrani.aktifMi()) {
@@ -69,10 +75,16 @@
           }
         };
       } else {
-        el.textContent = '';
+        el.classList.add('bos');
+        global.Ipucu.bagla(el, function () {
+          return { baslik: 'Boş iksir yuvası',
+                   metin: 'İksirler savaş ödüllerinden, dükkandan ve olaylardan gelir.',
+                   alt: 'Savaşta tıklayarak bedelsiz kullanılır; enerji ya da sıra harcamaz.' };
+        });
       }
       ik.appendChild(el);
     });
+    oncekiIksirler = run.iksirler.map(function (s) { return s ? s.id : null; });
   }
 
   /* ================================================================== */
