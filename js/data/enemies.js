@@ -540,7 +540,8 @@
         { id: 'k1a', dusmanlar: ['kor_sicani', 'kor_sicani'] },
         { id: 'k1b', dusmanlar: ['kulluk_bocegi'] },
         { id: 'k1c', dusmanlar: ['ates_bocegi', 'ates_bocegi', 'ates_bocegi'] },
-        { id: 'k1d', dusmanlar: ['duman_ruhu', 'kor_sicani'] }
+        { id: 'k1d', dusmanlar: ['duman_ruhu', 'kor_sicani'] },
+        { id: 'k1z', dusmanlar: ['kulluk_bocegi', 'ates_bocegi'] }
       ],
       normal: [
         { id: 'k1e', dusmanlar: ['yanik_ceset', 'kor_sicani'] },
@@ -561,7 +562,9 @@
     2: {
       zayif: [
         { id: 'k2a', dusmanlar: ['curuf_yaratigi'] },
-        { id: 'k2b', dusmanlar: ['koz_avcisi', 'duman_ruhu'] }
+        { id: 'k2b', dusmanlar: ['koz_avcisi', 'duman_ruhu'] },
+        { id: 'k2z1', dusmanlar: ['ciglik'] },
+        { id: 'k2z2', dusmanlar: ['kor_yilani'] }
       ],
       normal: [
         { id: 'k2c', dusmanlar: ['curuf_yaratigi', 'koz_avcisi'] },
@@ -584,7 +587,9 @@
     3: {
       zayif: [
         { id: 'k3a', dusmanlar: ['ates_yumagi'] },
-        { id: 'k3b', dusmanlar: ['golge_alev'] }
+        { id: 'k3b', dusmanlar: ['golge_alev'] },
+        { id: 'k3z1', dusmanlar: ['alev_elementali'] },
+        { id: 'k3z2', dusmanlar: ['kul_cadisi'] }
       ],
       normal: [
         { id: 'k3c', dusmanlar: ['alev_elementali', 'ates_yumagi'] },

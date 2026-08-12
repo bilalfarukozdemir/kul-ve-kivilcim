@@ -70,11 +70,16 @@
   Combat.prototype._dusmanYarat = function (tanimId, idx) {
     var def = global.DUSMANLAR[tanimId];
     if (!def) throw new Error('Bilinmeyen düşman: ' + tanimId);
-    var hpAralik = def.hp;
-    var hp = this.rng.range(hpAralik[0], hpAralik[1]);
-    // Zorluk ölçeği
-    var z = global.ZORLUKLAR && global.ZORLUKLAR[this.run.zorluk || 0];
-    if (z) hp = Math.round(hp * ((def.elit || def.patron) ? z.elitHp : z.dusmanHp));
+    // Can, karşılaşma üretilirken (harita kurulurken) atılmıştır; burada
+    // atılsaydı savaş akışına bağlı kalır ve aynı tohumda değişirdi.
+    var hp;
+    if (this.karsilasma.hpler && this.karsilasma.hpler[idx] !== undefined) {
+      hp = this.karsilasma.hpler[idx];
+    } else {
+      hp = this.rng.range(def.hp[0], def.hp[1]);
+      var z = global.ZORLUKLAR && global.ZORLUKLAR[this.run.zorluk || 0];
+      if (z) hp = Math.round(hp * ((def.elit || def.patron) ? z.elitHp : z.dusmanHp));
+    }
     var e = yeniVarlik('e', def.ad, hp, hp);
     e.id = tanimId;
     e.idx = idx;

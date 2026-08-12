@@ -677,6 +677,70 @@ t('Aynı tohum aynı haritayı üretir', () => {
   esit(a, b, 'harita deterministik olmalı');
 });
 
+/** Bir koşuyu gez; `kartBasi` savaşta kaç kart oynandığını belirler. */
+function tohumGez(tohum, secim, kartBasi) {
+  const run = yeniRun(tohum);
+  const izler = [];
+  for (let kat = 0; kat < 12; kat++) {
+    const acik = kat === 0 ? run.harita.katlar[0] : run.acikDugumler();
+    if (!acik.length) break;
+    const d = acik[secim(kat) % acik.length];
+    run.dugumeGir(d.kat, d.idx);
+    if (d.icerik && d.icerik.karsilasma) {
+      const k = d.icerik.karsilasma;
+      const C = new G.Combat(run, k, run.rng.s('savas'));
+      C.basla();
+      izler.push(k.dusmanlar.join('+') + '#' + C.dusmanlar.map(e => e.maxHp).join(','));
+      for (let tur = 0; tur < 3 && !C.bitti; tur++) {
+        for (let i = 0; i < kartBasi && C.el.length; i++) {
+          const c = C.el[0];
+          if (!C.oynanabilirMi(c)) break;
+          C.kartOyna(c.uid, 0);
+        }
+        C.p.hp = C.p.maxHp;
+        C.turBitir();
+      }
+      run.hp = run.maxHp;
+    } else if (d.icerik && d.icerik.olay) izler.push('olay:' + d.icerik.olay);
+  }
+  return izler;
+}
+
+t('Aynı tohum + aynı yol: oynayış biçimi karşılaşmaları DEĞİŞTİRMEZ', () => {
+  // Regresyon: karşılaşma seçimi bir zamanlar savaş içi rastgelelikle aynı
+  // akışı paylaşıyordu; çok kart oynayan oyuncu farklı düşmanlarla karşılaşıyordu.
+  const ilk = tohumGez('PAYLASILAN-TOHUM', () => 0, 2);
+  const cok = tohumGez('PAYLASILAN-TOHUM', () => 0, 6);
+  dogru(ilk.length > 4, 'yeterince oda gezilmeli');
+  esit(cok.join(' | '), ilk.join(' | '), 'aynı tohum + aynı yol aynı dünyayı vermeli');
+});
+
+t('Düşman canları da tohuma bağlı, oynayışa değil', () => {
+  const a = tohumGez('CAN-TOHUM', () => 0, 1);
+  const b = tohumGez('CAN-TOHUM', () => 0, 7);
+  esit(a.join('|'), b.join('|'), 'canlar dahil birebir aynı olmalı');
+});
+
+t('Bir yol boyunca aynı karşılaşma art arda gelmez', () => {
+  for (let i = 0; i < 40; i++) {
+    const run = yeniRun('YOL-' + i);
+    // Her kattan rastgele bir düğüm seçerek yolu yürü
+    const rng = run.rng.s('coklu');
+    let onceki = null;
+    for (let kat = 0; kat < 14; kat++) {
+      const acik = kat === 0 ? run.harita.katlar[0] : run.acikDugumler();
+      if (!acik.length) break;
+      const d = acik[rng.int(acik.length)];
+      run.dugumeGir(d.kat, d.idx);
+      const k = d.icerik && d.icerik.karsilasma;
+      if (k) {
+        if (onceki === k.id) throw new Error(`YOL-${i} kat ${kat}: ${k.id} art arda tekrarladı`);
+        onceki = k.id;
+      }
+    }
+  }
+});
+
 /* ================================================================== */
 /*  8. KAYIT / YÜKLEME                                                 */
 /* ================================================================== */

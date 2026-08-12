@@ -119,7 +119,10 @@
     var base = hashSeed(this.seedText);
     this.streams = {};
     // Her akışa base'den türetilmiş farklı tohum
-    var names = ['harita', 'kart', 'savas', 'olay', 'yadigar', 'iksir', 'coklu'];
+    // 'oda' = harita düğümlerinin içeriği (hangi düşman, hangi olay, dükkan stoğu).
+    // Savaş içi rastgelelikten AYRI olması şart: aksi hâlde oyuncunun kaç kart
+    // oynadığı akışı kaydırıp sonraki karşılaşmaları değiştiriyor.
+    var names = ['harita', 'kart', 'savas', 'olay', 'yadigar', 'iksir', 'coklu', 'oda'];
     for (var i = 0; i < names.length; i++) {
       this.streams[names[i]] = new Stream((base + Math.imul(i + 1, 2654435761)) >>> 0);
     }

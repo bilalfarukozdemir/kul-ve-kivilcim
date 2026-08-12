@@ -278,6 +278,36 @@
     if (eksik > 0) donustur('dinlenme', eksik);
     if (sayEt('dukkan') < 1) donustur('dukkan', 1);
 
+    // Her düğümün içeriğini ŞİMDİ üret. Odaya girildiğinde üretilseydi
+    // içerik oyuncunun izlediği yola ve savaşta harcadığı rastgeleliğe
+    // bağlı olurdu; böylece "aynı tohum = aynı dünya" gerçekten geçerli.
+    // `iz[kat][idx]` = o düğüme gelen yollarda görülen son iki karşılaşma.
+    // Savaş olmayan odalar (olay, kamp, dükkan) izi kendileri taşır; yoksa
+    // araya bir olay girdiğinde aynı savaş iki kez çıkabiliyordu.
+    // Düğümlerin kendisinde tutulmuyor çünkü kayda yazılması gereksiz.
+    var iz = [];
+    for (i = 0; i < KAT_SAYISI; i++) {
+      iz.push([]);
+      for (j = 0; j < katlar[i].length; j++) {
+        var dg = katlar[i][j];
+        var yakin = [], uzak = [];
+        for (var e1 = 0; e1 < dg.ebeveynler.length; e1++) {
+          var ebIdx = dg.ebeveynler[e1];
+          var eb = katlar[i - 1][ebIdx];
+          var ebIz = iz[i - 1][ebIdx] || { yakin: [], uzak: [] };
+          if (eb.icerik && eb.icerik.karsilasma) {
+            yakin.push(eb.icerik.karsilasma.id);
+            uzak = uzak.concat(ebIz.yakin);
+          } else {                       // savaş değil: izi olduğu gibi aktar
+            yakin = yakin.concat(ebIz.yakin);
+            uzak = uzak.concat(ebIz.uzak);
+          }
+        }
+        iz[i].push({ yakin: yakin, uzak: uzak });
+        dg.icerik = this.icerikUret(dg, perde, { yakin: yakin, uzak: uzak });
+      }
+    }
+
     return { perde: perde, katlar: katlar };
   };
 
@@ -305,16 +335,19 @@
     var d = this.harita.katlar[kat][idx];
     d.ziyaret = true;
     this.gecilenler.push({ kat: kat, idx: idx });
+    // İçerik harita üretilirken hazırlanır; bu yalnızca eski kayıtlar için yedek
     if (!d.icerik) d.icerik = this.icerikUret(d);
+    if (d.icerik && d.icerik.dukkan) this.dukkanFiyatlariTazele(d.icerik.dukkan);
     return d;
   };
 
-  Run.prototype.icerikUret = function (d) {
+  Run.prototype.icerikUret = function (d, perde, haric) {
+    perde = perde || this.perde;
     switch (d.tip) {
-      case 'savas':   return { karsilasma: this.karsilasmaSec(d.kat < 4 ? 'zayif' : 'normal') };
-      case 'elit':    return { karsilasma: this.karsilasmaSec('elit') };
-      case 'patron':  return { karsilasma: this.karsilasmaSec('patron') };
-      case 'olay':    return { olay: this.olaySec() };
+      case 'savas':   return { karsilasma: this.karsilasmaSec(d.kat < 4 ? 'zayif' : 'normal', perde, haric) };
+      case 'elit':    return { karsilasma: this.karsilasmaSec('elit', perde, haric) };
+      case 'patron':  return { karsilasma: this.karsilasmaSec('patron', perde, haric) };
+      case 'olay':    return { olay: this.olaySec(perde) };
       case 'dukkan':  return { dukkan: this.dukkanUret() };
       case 'hazine':  return { acildi: false };
       default:        return {};
@@ -325,28 +358,47 @@
   /*  Karşılaşma seçimi                                                  */
   /* ------------------------------------------------------------------ */
 
-  Run.prototype.karsilasmaSec = function (tur) {
-    var rng = this.rng.s('savas');
-    var tablo = global.KARSILASMALAR[this.perde];
+  Run.prototype.karsilasmaSec = function (tur, perde, haric) {
+    var rng = this.rng.s('oda');
+    var tablo = global.KARSILASMALAR[perde || this.perde];
     var havuz = tablo[tur] || tablo.normal;
     if (tur === 'zayif' && (!havuz || !havuz.length)) havuz = tablo.normal;
 
-    // Son 2 karşılaşmayı tekrar etme
-    var aday = [];
-    for (var i = 0; i < havuz.length; i++)
-      if (this.sonKarsilasmalar.indexOf(havuz[i].id) < 0) aday.push(havuz[i]);
+    // `haric.yakin` = doğrudan ebeveynlerin karşılaşmaları (art arda tekrar
+    // KESİNLİKLE olmasın), `haric.uzak` = büyükebeveynler (tercihen olmasın).
+    // İçerik kat sırasına göre üretildiği için düz bir "son N" listesi bir
+    // yol boyunca tekrarı engellemiyordu.
+    haric = haric || {};
+    var yakin = haric.yakin || [], uzak = haric.uzak || [];
+    function suz(disla) {
+      var o = [];
+      for (var k = 0; k < havuz.length; k++)
+        if (disla.indexOf(havuz[k].id) < 0) o.push(havuz[k]);
+      return o;
+    }
+    var aday = suz(yakin.concat(uzak));
+    if (!aday.length) aday = suz(yakin);      // en azından ebeveyni tekrarlama
     if (!aday.length) aday = havuz;
 
     var sec = rng.pick(aday);
-    this.sonKarsilasmalar.push(sec.id);
-    if (this.sonKarsilasmalar.length > 3) this.sonKarsilasmalar.shift();
 
-    return { id: sec.id, tur: tur === 'zayif' ? 'normal' : tur, dusmanlar: sec.dusmanlar.slice() };
+    // Düşman canları da BURADA belirlenir. Savaş açılırken atılsaydı savaş
+    // akışına bağlı kalır, aynı tohumda farklı canlar çıkardı.
+    var z = global.ZORLUKLAR[this.zorluk] || global.ZORLUKLAR[0];
+    var hpler = [];
+    for (var j = 0; j < sec.dusmanlar.length; j++) {
+      var def = global.DUSMANLAR[sec.dusmanlar[j]];
+      var hp = rng.range(def.hp[0], def.hp[1]);
+      hpler.push(Math.round(hp * ((def.elit || def.patron) ? z.elitHp : z.dusmanHp)));
+    }
+
+    return { id: sec.id, tur: tur === 'zayif' ? 'normal' : tur,
+             dusmanlar: sec.dusmanlar.slice(), hpler: hpler };
   };
 
-  Run.prototype.olaySec = function () {
-    var rng = this.rng.s('olay');
-    var havuz = global.olayHavuzu(this.perde);
+  Run.prototype.olaySec = function (perde) {
+    var rng = this.rng.s('oda');
+    var havuz = global.olayHavuzu(perde || this.perde);
     var gorulen = this.gorulenOlaylar || (this.gorulenOlaylar = []);
     var aday = [];
     for (var i = 0; i < havuz.length; i++)
@@ -461,8 +513,13 @@
   /*  Dükkan                                                             */
   /* ------------------------------------------------------------------ */
 
+  /**
+   * Dükkan stoğu harita üretilirken belirlenir (tohuma bağlı, yola bağlı değil).
+   * Fiyatlar TABAN olarak saklanır; indirim yadigârı sonradan alınabildiği için
+   * gerçek fiyat dükkana girerken hesaplanır.
+   */
   Run.prototype.dukkanUret = function () {
-    var rng = this.rng.s('kart');
+    var rng = this.rng.s('oda');
     var i;
     var kartlar = [];
     var nadirlikler = ['siradan', 'siradan', 'siradan', 'nadir', 'nadir', 'efsanevi'];
@@ -477,7 +534,7 @@
       var taban = nadirlikler[i] === 'siradan' ? rng.range(45, 62)
                 : nadirlikler[i] === 'nadir'   ? rng.range(72, 96)
                 :                                rng.range(125, 165);
-      kartlar.push({ id: id, fiyat: this.kMod('fiyatCarpani', taban), satildi: false });
+      kartlar.push({ id: id, tabanFiyat: taban, fiyat: taban, satildi: false });
     }
 
     var iksirler = [];
@@ -487,7 +544,7 @@
       var ifiyat = idef.nadirlik === 'siradan' ? rng.range(45, 62)
                  : idef.nadirlik === 'nadir'   ? rng.range(68, 88)
                  :                               rng.range(95, 125);
-      iksirler.push({ id: iid, fiyat: this.kMod('fiyatCarpani', ifiyat), satildi: false });
+      iksirler.push({ id: iid, tabanFiyat: ifiyat, fiyat: ifiyat, satildi: false });
     }
 
     var yadigarlar = [];
@@ -497,19 +554,43 @@
       var yfiyat = global.YADIGARLAR[yid].nadirlik === 'siradan' ? rng.range(145, 185)
                  : global.YADIGARLAR[yid].nadirlik === 'nadir'   ? rng.range(210, 270)
                  :                                                 rng.range(300, 360);
-      yadigarlar.push({ id: yid, fiyat: this.kMod('fiyatCarpani', yfiyat), satildi: false });
+      yadigarlar.push({ id: yid, tabanFiyat: yfiyat, fiyat: yfiyat, satildi: false });
     }
     // Dükkan özel yadigârı ara sıra
     if (rng.chance(35)) {
       var ozel = this.yadigarSec('dukkan');
       var dukHavuz = global.yadigarHavuzu('dukkan'), bulundu = null;
       for (i = 0; i < dukHavuz.length; i++) if (!this.yadigarVar(dukHavuz[i])) { bulundu = dukHavuz[i]; break; }
-      if (bulundu) yadigarlar.push({ id: bulundu, fiyat: this.kMod('fiyatCarpani', rng.range(200, 250)),
-                                     satildi: false });
+      if (bulundu) {
+        var ozelFiyat = rng.range(200, 250);
+        yadigarlar.push({ id: bulundu, tabanFiyat: ozelFiyat, fiyat: ozelFiyat,
+                          satildi: false });
+      }
     }
 
     return { kartlar: kartlar, iksirler: iksirler, yadigarlar: yadigarlar,
              silmeYapildi: false };
+  };
+
+  /**
+   * Dükkana girerken gerçek fiyatları hesapla. Stok tohuma bağlı sabittir ama
+   * indirim yadigârı sonradan alınmış olabilir; ayrıca başka bir yerden
+   * edinilmiş yadigâr raftaysa satıştan kaldırılır.
+   */
+  Run.prototype.dukkanFiyatlariTazele = function (d) {
+    if (!d) return;
+    var self = this;
+    function tazele(liste, yadigarMi) {
+      for (var i = 0; i < liste.length; i++) {
+        var u = liste[i];
+        if (u.tabanFiyat === undefined) u.tabanFiyat = u.fiyat;   // eski kayıtlar
+        u.fiyat = self.kMod('fiyatCarpani', u.tabanFiyat);
+        if (yadigarMi && self.yadigarVar(u.id)) u.satildi = true;
+      }
+    }
+    tazele(d.kartlar, false);
+    tazele(d.iksirler, false);
+    tazele(d.yadigarlar, true);
   };
 
   Run.prototype.silmeFiyati = function () {
@@ -548,8 +629,8 @@
     this.perde++;
     this.kat = -1;
     this.dugumIdx = -1;
+    this.sonKarsilasmalar = [];              // haritaUret içerik de ürettiği için önce sıfırla
     this.harita = this.haritaUret(this.perde);
-    this.sonKarsilasmalar = [];
     this.iyilestir(Math.floor(this.maxHp * 0.40));
     return true;
   };
