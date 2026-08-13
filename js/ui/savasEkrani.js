@@ -57,9 +57,26 @@
     atikYigin.onclick = function () { yiginGoster(global.T('Atık Destesi'), C.atik, false); };
     tuketilenYigin.onclick = function () { yiginGoster(global.T('Tüketilenler'), C.tuketilen, false); };
 
-    elAlan.addEventListener('pointerdown', function (e) {
-      if (e.target === elAlan) secimiBirak();
-    });
+    /* Kart yukarı kalkıp incelemede kaldığında, sahnenin herhangi bir yerine
+       dokununca geri insin. Eskiden yalnızca elin boş alanı bunu yapıyordu;
+       düşmanların üstüne, üst çubuğa ya da boşluğa dokunmak kartı havada
+       bırakıyordu. Yakalama evresinde dinliyoruz ki kartın kendi işleyicisi
+       çalışmadan önce karar verebilelim. */
+    document.addEventListener('pointerdown', function (e) {
+      if (!C || islemde) return;
+      if (!incelenen && !secili && seciliIksir === null) return;
+      var h = e.target;
+      if (h && h.closest) {
+        if (h.closest('#elAlan .kart')) return;            // kartın kendisi
+        // Düşmana dokunmak hedefli oynamanın parçası: seçimi bozma,
+        // yalnızca büyütülmüş kartı indir.
+        if (h.closest('#dusmanSirasi .varlik') || h.closest('#ucIksirler')) {
+          incelemeBirak();
+          return;
+        }
+      }
+      secimiBirak();      // inceleme + hedef seçimi birlikte bırakılır
+    }, true);
 
     global.addEventListener('resize', function () { if (s) elCiz(s.el); });
   }
